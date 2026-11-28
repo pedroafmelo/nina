@@ -31,7 +31,7 @@ Porta de entrada da Nina hoje (Hack IA Brasil, 28/11/2026). Abre o vídeo de dem
 ## Propostas minhas (podem ser corrigidas)
 - **Local:** `landing/index.html`. No Railway, um serviço com a pasta raiz em `landing/`, separado do app Python.
 - **Seções:** menu → hero → história da rolagem → o problema → como funciona (cadastro, agenda, voz no Telegram, passagem e resumo para o médico) → para quem → segurança → nossa história → chamada final (Telegram e repositório) → rodapé.
-- **Hero:** "Quem cuida de quem cuida." e, abaixo, "A cuidadora manda um áudio no fim do turno. A Nina organiza o dia e conta para quem chega, do jeito de cada um."
+- **Hero:** "Cuidando de quem cuida." e, abaixo, "A cuidadora manda um áudio no fim do turno. A Nina organiza o dia e conta para quem chega, do jeito de cada um."
 - **Paleta:** fundo creme (#faf6f0), texto marrom-escuro quente (#2b2420), pêssego como destaque (#f2a07b), verde-sálvia para o que já foi feito e âmbar para o que está pendente (sempre com texto junto, nunca só a cor).
 - **Fonte:** Geist (Google Fonts), como no Remane, com texto do corpo em 18px.
 - **Dados da história:** Dona Maria, Joana, Pedro e Cláudia, os mesmos do seed, com o aviso "exemplo com dados fictícios".

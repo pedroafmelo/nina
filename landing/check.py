@@ -17,7 +17,7 @@ assert "1 em cada 3" in html, "número do estudo faltando"
 assert "dados fictícios" in low, "aviso de dados fictícios faltando"
 assert "prefers-reduced-motion" in html, "sem suporte a movimento reduzido"
 
-allowed = ("https://t.me/", "https://github.com/", "https://dialnet.unirioja.es/", "https://fonts.googleapis.com", "https://fonts.gstatic.com")
+allowed = ("https://t.me/", "https://web.telegram.org/", "https://github.com/", "https://dialnet.unirioja.es/", "https://fonts.googleapis.com", "https://fonts.gstatic.com")
 for url in re.findall(r'(?:src|href)="(https?://[^"]+)"', html):
     assert url.startswith(allowed), f"recurso externo não permitido: {url}"
 
@@ -30,5 +30,9 @@ assert "dose duplicada" not in low, "cita regra de dose duplicada, que não exis
 assert ".story:not(.on) .msgs { height: auto; }" in html, "chat estático cortado"
 # revisão final: a história só fica presa quando cabe na tela
 assert "need > stage.clientHeight" in html, "história presa sem checar se cabe"
+
+# no computador sem o app, o t.me não leva até a conversa: link direto para o Telegram Web
+assert html.count('href="https://web.telegram.org/k/#@nina_hack_ia_bot"') >= 2, "falta o link do Telegram Web"
+assert "Cuidando de quem cuida." in html, "hero desatualizado"
 
 print("ok")
