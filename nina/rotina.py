@@ -156,24 +156,32 @@ def avisos(conn, agora):
     pos = estado_posicao(conn, agora)
     resp = no_turno(conn, agora)
     princ = principal(conn)
+    # "tipo" e "id" identificam o ASSUNTO (não o texto): é por eles que a Nina controla quando lembrar de novo
+    quando = pos["quando"].strftime(FMT)
+    dia = agora.date().isoformat()
     if pos["status"] == "atrasada":
-        out.append({"nivel": "atencao", "para": resp["nome"] if resp else princ["nome"],
+        out.append({"tipo": "posicao", "id": f"posicao:{quando}", "nivel": "atencao",
+                    "para": resp["nome"] if resp else princ["nome"],
                     "texto": f"Mudança de posição atrasada {pos['atraso_min']} min (virar para: {rotulo(pos['proxima'])})."})
         if pos["atraso_min"] >= ESCALONAR_APOS_MIN:
             quem = resp["nome"] if resp else "ninguém no turno"
-            out.append({"nivel": "urgente", "para": princ["nome"],
+            out.append({"tipo": "escala", "id": f"escala:{quando}", "nivel": "urgente", "para": princ["nome"],
+                        "quem": resp["nome"] if resp else None, "quem_id": resp["id"] if resp else None,
                         "texto": f"Sem confirmação de {quem}: mudança de posição atrasada {pos['atraso_min']} min."})
     for r in estado_remedios(conn, agora)["itens"]:
         if r["status"] == "atrasado":
-            out.append({"nivel": "urgente", "para": princ["nome"],
+            out.append({"tipo": "remedio", "id": f"remedio:{r['nome']}:{r['hora']}:{dia}", "nivel": "urgente",
+                        "para": princ["nome"], "remedio": r["nome"], "hora": r["hora"],
                         "texto": f"{r['nome']} das {r['hora']} não foi confirmado."})
     agua = estado_agua(conn, agora)
     if agua["abaixo"]:
-        out.append({"nivel": "atencao", "para": resp["nome"] if resp else princ["nome"],
+        out.append({"tipo": "agua", "id": f"agua:{dia}", "nivel": "atencao", "para": resp["nome"] if resp else princ["nome"],
+                    "total": agua["total"], "meta": agua["meta"],
                     "texto": f"Água abaixo do esperado: {agua['total']} ml de {agua['esperado_agora']} ml até agora."})
     for o in observacoes_recentes(conn, agora, dias=1):
         if o["detalhe"] == "urgente":
-            out.append({"nivel": "urgente", "para": princ["nome"], "texto": o["valor"]})
+            out.append({"tipo": "urgente", "id": f"urgente:{o['id']}", "nivel": "urgente", "para": princ["nome"],
+                        "texto": o["valor"]})
     out += alertas_agenda(conn, agora)
     return out
 
@@ -196,7 +204,8 @@ def alertas_agenda(conn, agora, dias=7):
                      f"Quem está escalado ({escalado['nome'] if escalado else 'ninguém'}) não tem carro.")
             if sug:
                 texto += f" {sug} tem carro e pode acompanhar. Pergunto?"
-            out.append({"nivel": "atencao", "para": principal(conn)["nome"], "texto": texto,
+            out.append({"tipo": "consulta", "id": f"consulta:{comp['id']}", "nivel": "atencao",
+                        "para": principal(conn)["nome"], "texto": texto, "dia": dia_fmt,
                         "compromisso_id": comp["id"], "sugestao": sug})
     return out
 

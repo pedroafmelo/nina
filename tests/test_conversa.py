@@ -58,3 +58,19 @@ def test_protecao_bloqueia_mudanca_de_dose():
 def test_relatorio_vem_em_pdf(conn, gente):
     envio = conversa.acao(conn, gente["Cláudia"], "relatorio")[0]
     assert envio["doc"][0][:4] == b"%PDF"
+
+
+def test_lembrete_volta_bem_depois_e_com_outro_texto(conn, gente):
+    from datetime import datetime, time
+    joana = gente["Joana"]["id"]
+    hoje = conversa.rotina.agora(conn).date()
+    conversa.rotina.definir_relogio(conn, "demo", datetime.combine(hoje, time(12, 20)))   # dentro do turno da Joana
+    primeira = [e["texto"] for e in conversa.verificar(conn, "t2") if e["para"] == joana]
+    assert any("Mudança de posição" in t for t in primeira)
+    assert sum("posição" in t.lower() for t in primeira) == 1          # um assunto, uma mensagem
+    assert conversa.verificar(conn, "t2") == []                        # logo depois: silêncio
+    conversa.rotina.avancar_relogio(conn, 20)
+    assert not [e for e in conversa.verificar(conn, "t2") if e["para"] == joana]   # 20 min depois: ainda não
+    conversa.rotina.avancar_relogio(conn, 40)
+    segunda = [e["texto"] for e in conversa.verificar(conn, "t2") if e["para"] == joana]
+    assert segunda and segunda[0] not in primeira                      # 1h depois: volta, com outro jeito

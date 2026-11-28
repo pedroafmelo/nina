@@ -73,6 +73,11 @@ CREATE TABLE IF NOT EXISTS mensagem (      -- histórico do chat no navegador (v
     texto TEXT, botoes TEXT, usado INTEGER DEFAULT 0,
     doc BLOB, doc_nome TEXT
 );
+CREATE TABLE IF NOT EXISTS lembrete (    -- controle de repetição por ASSUNTO
+    chave TEXT PRIMARY KEY,
+    ultimo TEXT,        -- YYYY-MM-DD HH:MM (relógio da família)
+    vezes INTEGER
+);
 CREATE TABLE IF NOT EXISTS aviso_enviado (
     chave TEXT PRIMARY KEY,
     ts TEXT

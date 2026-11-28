@@ -104,7 +104,19 @@ def painel(conn, agora) -> str:
 
 
 # ---------- lembretes e avisos ----------
-def lembrete_posicao(c: dict, pos: dict, p: dict) -> str:
+def lembrete_posicao(c: dict, pos: dict, p: dict, vez: int = 0) -> str:
+    """vez 0: primeiro lembrete. Se continuar pendente, a Nina volta bem depois e fala de outro jeito."""
+    lado = rotina.rotulo(pos["proxima"])
+    if vez >= 1:
+        prof = c["papel"] == "profissional"
+        if vez == 1:
+            return (f"Lembrete: a mudança de posição para {lado} segue sem registro desde {pos['quando'].strftime('%H:%M')}. "
+                    "Registre quando concluir." if prof else
+                    f"Passando só pra lembrar com carinho 💛 {Ap(p)} ainda precisa ser virad{'a' if p.get('genero', 'f') == 'f' else 'o'} "
+                    f"({lado}). Se você já fez, me conta que eu anoto!")
+        return (f"A mudança de posição está sem registro há {pos['atraso_min']} min. Se estiver com dificuldade, me avise "
+                "que eu chamo a família." if prof else
+                f"Tá corrido aí? 💛 Se precisar de ajuda para virar {ap(p)}, me avisa que eu chamo alguém da família.")
     if c["papel"] == "profissional":
         return (f"🔄 {pos['quando'].strftime('%H:%M')} · Mudança de posição: {rotina.rotulo(pos['proxima'])} "
                 f"(última: {rotina.rotulo(pos['ultima'])} às {pos.get('ultima_hora', '—')}). Confirme quando fizer.")
@@ -117,7 +129,21 @@ def lembrete_posicao(c: dict, pos: dict, p: dict) -> str:
             f"Coloca um travesseiro entre os joelhos {dela(p)}, com calma. Me avisa quando fizer 💛")
 
 
-def aviso(a: dict) -> str:
+def aviso(a: dict, vez: int = 0, p: dict = None) -> str:
+    """Primeira vez: o aviso direto. Nas próximas (bem depois), outro jeito de falar."""
+    if vez == 0 or p is None:
+        return f"{'🚨' if a['nivel'] == 'urgente' else '🟡'} {a['texto']}"
+    t = a.get("tipo")
+    if t == "escala":
+        quem = a.get("quem") or "quem está cuidando"
+        return f"Ainda sem notícia da mudança de posição {de(p)} 😕 Quer que eu pergunte pra {quem} como estão as coisas?"
+    if t == "remedio":
+        return (f"💊 Ainda não vi o registro do {a['remedio']} das {a['hora']}. "
+                f"Se já foi dado, é só alguém me dizer “dei o {a['remedio']}” que eu anoto.")
+    if t == "agua":
+        return f"💧 Que tal oferecer um copinho de água agora? Hoje {ap(p)} bebeu {a['total']} ml (a meta é {a['meta']} ml)."
+    if t == "consulta":
+        return f"📅 Só lembrando: a consulta de {a.get('dia', '')} ainda está sem acompanhante com carro."
     return f"{'🚨' if a['nivel'] == 'urgente' else '🟡'} {a['texto']}"
 
 

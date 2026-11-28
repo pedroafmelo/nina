@@ -236,6 +236,22 @@ def _consulta(conn, eu, p, agora, acao_, comp_id, cuid_id):
 
 
 # ---------- verificação periódica: lembretes e avisos ----------
+# Por assunto: (minutos até poder lembrar de novo, máximo de vezes). Cada vez volta com outro texto.
+POLITICA = {"posicao": (45, 3), "escala": (120, 2), "remedio": (90, 2), "agua": (180, 2), "consulta": (24 * 60, 2)}
+
+
+def _pode_lembrar(conn, chave, agora, tipo):
+    """Devolve (pode, vez). Primeira vez: na hora. Depois, só passado o intervalo e até o limite de vezes."""
+    espera, maximo = POLITICA.get(tipo, (120, 1))
+    r = conn.execute("SELECT ultimo, vezes FROM lembrete WHERE chave=?", (chave,)).fetchone()
+    if r and (r["vezes"] >= maximo or agora < datetime.strptime(r["ultimo"], FMT) + timedelta(minutes=espera)):
+        return False, 0
+    vez = r["vezes"] if r else 0
+    conn.execute("INSERT OR REPLACE INTO lembrete VALUES (?,?,?)", (chave, agora.strftime(FMT), vez + 1))
+    conn.commit()
+    return True, vez
+
+
 def _ja_enviado(conn, chave):
     if conn.execute("SELECT 1 FROM aviso_enviado WHERE chave=?", (chave,)).fetchone():
         return True
@@ -244,7 +260,7 @@ def _ja_enviado(conn, chave):
 
 
 def verificar(conn, canal="telegram"):
-    """Lembretes e avisos que a Nina manda sozinha. `canal` separa o controle de repetição (telegram/web)."""
+    """Lembretes e avisos que a Nina manda sozinha, sem repetir: cada assunto volta só bem depois, com outro texto."""
     out = []
     p = rotina.pessoa(conn)
     agora = rotina.agora(conn)
@@ -252,8 +268,11 @@ def verificar(conn, canal="telegram"):
     quem = rotina.com_ela_agora(conn, agora)
     quando = pos["quando"].strftime(FMT)
     por_nome = {c["nome"]: c["id"] for c in rotina.cuidadores(conn)}
-    if quem and pos["status"] in ("agora", "atrasada") and not _ja_enviado(conn, f"{canal}|lembrete|{quando}|{quem['id']}"):
-        out.append(envio(quem["id"], mensagens.lembrete_posicao(quem, pos, p)))
+    # mudança de posição: um lembrete só, para quem está com ela (o aviso de "atrasada" é o mesmo assunto)
+    if quem and pos["status"] in ("agora", "atrasada"):
+        pode, vez = _pode_lembrar(conn, f"{canal}|posicao:{quando}|{quem['id']}", agora, "posicao")
+        if pode:
+            out.append(envio(quem["id"], mensagens.lembrete_posicao(quem, pos, p, vez)))
     if agora.hour >= 18:
         amanha = (agora + timedelta(days=1)).date().isoformat()
         for comp in conn.execute("SELECT * FROM compromisso WHERE dia=? AND responsavel_id IS NOT NULL", (amanha,)).fetchall():
@@ -262,8 +281,20 @@ def verificar(conn, canal="telegram"):
                 dt = datetime.strptime(f"{comp['dia']} {comp['hora']}", FMT)
                 out.append(envio(r["id"], mensagens.lembrete_vespera(r["nome"], comp["tipo"], dt, comp["local"], p)))
     for a in rotina.avisos(conn, agora):
-        norm = re.sub(r"\d+ min", "", a["texto"])
-        chave = f"{canal}|aviso|{a['para']}|{norm}|" + (quando if "posição" in a["texto"] else agora.date().isoformat())
-        if a["para"] in por_nome and not _ja_enviado(conn, chave):
-            out.append(envio(por_nome[a["para"]], mensagens.aviso(a), _botao_consulta(conn, a) if a.get("compromisso_id") else []))
+        if a["tipo"] == "urgente":                       # já foi avisado na hora, quando a pessoa contou
+            continue
+        if a["tipo"] == "posicao" and quem:              # já coberto pelo lembrete acima
+            continue
+        para = por_nome.get(a["para"])
+        if para is None:
+            continue
+        pode, vez = _pode_lembrar(conn, f"{canal}|{a['id']}|{para}", agora, a["tipo"])
+        if not pode:
+            continue
+        botoes = []
+        if a["tipo"] == "consulta":
+            botoes = _botao_consulta(conn, a)
+        elif a["tipo"] == "escala" and vez >= 1 and a.get("quem_id"):
+            botoes = [[bt(f"💬 Perguntar pra {a['quem']}", f"ask:{a['quem_id']}")]]
+        out.append(envio(para, mensagens.aviso(a, vez, p), botoes))
     return out
