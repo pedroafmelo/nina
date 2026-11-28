@@ -13,6 +13,17 @@ Quando o cuidado de um idoso acamado é revezado entre filha, cuidadora e neto, 
 
 > Outros apps organizam a informação do idoso. **A Nina organiza as pessoas que cuidam dele.**
 
+## O projeto em resumo
+**O problema.** No Brasil, **94% dos idosos que dependem de cuidado têm um familiar como cuidador principal** (ELSI-Brasil/Fiocruz), e só 5,8% dos cuidadores receberam algum treinamento. Quando o cuidado de um idoso acamado é revezado, a informação se espalha em áudios no grupo da família e no caderno da geladeira. Mudança de posição, água e remédio se perdem entre um turno e outro. Num estudo com 194 idosos acamados em atendimento domiciliar, **31,4% tinham escara**, uma lesão que se previne virando a pessoa na hora certa.
+
+**Impacto.** São **32,1 milhões de pessoas com 60 anos ou mais** (IBGE, Censo 2022), e o número cresceu 56% desde 2010. A Nina tira da cabeça de quem coordena o "alguém deu o remédio?". O idoso é virado, hidratado e medicado na hora, e quem cuida também consegue descansar.
+
+**O que tem de inovador.** A IA não só guarda dados: ela **coordena pessoas**. Ela entende um áudio informal ("virei ela pro lado direito ao meio-dia, bebeu uns 600 de água") e o transforma em registro. Depois **reescreve a mesma informação para cada pessoa** que vai ler: técnica para a cuidadora, carinhosa para o neto. Também conversa com proteções: só fala do cuidado, nunca de dose, e trata emergência com resposta fixa.
+
+**Aplicação real.** Funciona hoje, no **Telegram que a família já usa**, sem aplicativo novo. O cadastro é por conversa, e cada cuidador recebe um link de convite. Os próximos passos são o WhatsApp, empresas de home care e casas de repouso, e o SUS, apoiando agentes comunitários que acompanham idosos acamados.
+
+Detalhes em [`docs/projeto.md`](docs/projeto.md).
+
 ---
 
 ## Como testar
@@ -22,14 +33,28 @@ Abra **[@nina_hack_ai_bot](https://t.me/nina_hack_ai_bot)** e mande `/start`. *(
 - **👀 Testar com um exemplo:** a Dona Maria, 84 anos, acamada. Escolha ser **Cláudia** (filha, coordena), **Joana** (cuidadora) ou **Pedro** (neto). Com dois celulares em papéis diferentes, dá para ver um avisando o outro.
 - **✨ Cadastrar minha família do zero:** por **texto, áudio, foto da receita ou PDF**. No fim, a Nina gera um **link de convite** para cada cuidador.
 
-### 2. Rodando o seu próprio bot
+### 2. Passo a passo do zero (rodando o seu próprio bot)
+Requer **Python 3.10+** e **make** (ou só Docker, veja abaixo).
 ```bash
-make setup     # cria .venv, instala dependências e cria o .env
-# no .env: GEMINI_API_KEY (grátis em https://aistudio.google.com/apikey)
-#          TELEGRAM_BOT_TOKEN (crie um bot no @BotFather)
-make bot       # fale com o seu bot no Telegram: /start
-make perfil    # (opcional, uma vez) nome, foto, descrição e comandos do bot
+git clone https://github.com/pedroafmelo/nina.git && cd nina
+make setup     # cria .venv, instala as dependências e cria o arquivo .env
 ```
+Abra o arquivo **`.env`** e preencha:
+
+| Variável | Obrigatória? | Para quê | Como conseguir |
+|---|---|---|---|
+| `GEMINI_API_KEY` | **Sim**, para a IA ao vivo | Entender áudio, texto, foto e PDF e escrever as mensagens | Grátis em https://aistudio.google.com/apikey |
+| `TELEGRAM_BOT_TOKEN` | **Sim**, para o bot | Conectar ao Telegram | No Telegram, fale com o **@BotFather** → `/newbot` |
+| `GEMINI_MODEL` | Não | Trocar o modelo (padrão: `gemini-3.5-flash-lite`) | — |
+| `NINA_VOZ` | Não | Voz das respostas em áudio (padrão: `pt-BR-ThalitaMultilingualNeural`) | — |
+| `NINA_DADOS` | Não | Pasta dos dados (padrão: `dados/`) | — |
+
+Depois:
+```bash
+make bot       # liga o bot. No Telegram, abra o seu bot e mande /start
+make perfil    # (opcional, uma vez) põe nome, foto, descrição e comandos no seu bot
+```
+No `/start`, escolha **"Testar com um exemplo"** para ver a Dona Maria funcionando, ou **"Cadastrar minha família do zero"**. Para recomeçar o exemplo do início: `make seed`.
 
 ### 3. Só testar a conexão com o Gemini, sem Telegram
 ```bash
@@ -45,7 +70,7 @@ docker compose --profile telegram up    # navegador + bot do Telegram (chaves no
 
 ### Testes automáticos
 ```bash
-make test      # 21 testes, sem internet nem chaves (também rodam no GitHub a cada push)
+make test      # 50 testes, sem internet nem chaves (também rodam no GitHub a cada push)
 ```
 Requer Python 3.10+ (ou Docker).
 
