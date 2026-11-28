@@ -1,6 +1,6 @@
 # Nina: quem cuida de quem cuida
 **Documento do projeto · Hack IA Brasil 2026 · Track Saúde**
-Repositório: https://github.com/pedroafmelo/nina · Telegram: https://t.me/nina_hack_ai_bot
+Site: https://nina-ai.up.railway.app · Repositório: https://github.com/pedroafmelo/nina · Telegram: https://t.me/nina_hack_ai_bot
 
 ## O que é
 A Nina é uma assistente no Telegram que coordena o cuidado domiciliar de idosos acamados quando **várias pessoas revezam o cuidado** (família, cuidadoras e enfermagem).

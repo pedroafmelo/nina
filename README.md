@@ -2,7 +2,7 @@
 
 [![testes](https://github.com/pedroafmelo/nina/actions/workflows/testes.yml/badge.svg)](https://github.com/pedroafmelo/nina/actions/workflows/testes.yml)
 
-**Hack IA Brasil 2026 · Track Saúde** · Telegram: **[@nina_hack_ai_bot](https://t.me/nina_hack_ai_bot)** · Documento do projeto: [`docs/projeto.md`](docs/projeto.md)
+**Hack IA Brasil 2026 · Track Saúde** · Site: **[nina-ai.up.railway.app](https://nina-ai.up.railway.app)** · Telegram: **[@nina_hack_ai_bot](https://t.me/nina_hack_ai_bot)** · Documento do projeto: [`docs/projeto.md`](docs/projeto.md)
 
 Quando o cuidado de um idoso acamado é revezado entre filha, cuidadora e neto, **a informação se perde na troca de turno**: ninguém sabe se ela foi virada às 14h, quanto bebeu de água, se o remédio já foi dado. A Nina é uma assistente no Telegram que organiza **as pessoas que cuidam**:
 
@@ -95,7 +95,7 @@ nina/ia.py           Gemini: conversa, cadastro, passagem de turno, relatório
 nina/prompts/        os prompts, em texto
 nina/cadastro.py     cria uma família nova a partir da conversa
 nina/contas.py       qual celular está em qual família; convites
-landing/             página da Nina
+landing/             página da Nina (no ar em https://nina-ai.up.railway.app)
 tests/               21 testes
 ```
 
