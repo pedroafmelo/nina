@@ -159,7 +159,8 @@ async def cadastro_entrada(update: Update, ctx, est, texto=None, midia=None, mim
     await ctx.bot.send_chat_action(chat, "typing")
     try:
         d = ia.extrair_cadastro(etapa, texto=texto, midia=midia, mime=mime,
-                                contexto=str({k: v for k, v in est["dados"].items() if k != etapa})[:1500])
+                                contexto=(f"Quem está falando: {update.effective_user.first_name}. " if update.effective_user else "")
+                                + str({k: v for k, v in est["dados"].items() if k != etapa})[:1500])
     except ia.ForaDoRoteiro as e:
         return await update.message.reply_text(str(e))
     except Exception as e:
