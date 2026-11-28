@@ -1,0 +1,27 @@
+"""Checagem da landing: regras de conteúdo e links. Uso: python3 landing/check.py"""
+import re
+from pathlib import Path
+
+html = (Path(__file__).parent / "index.html").read_text(encoding="utf-8")
+low = html.lower()
+
+for sec in ["topo", "historia", "problema", "como-funciona", "para-quem", "seguranca", "nossa-historia", "comecar"]:
+    assert f'id="{sec}"' in html, f"seção #{sec} faltando"
+
+tg = re.findall(r'<a\b[^>]*href="https://t\.me/nina_hack_ia_bot"[^>]*>', html)
+assert len(tg) >= 3, f"só {len(tg)} links para o Telegram"
+assert all('target="_blank"' in a for a in tg), "link do Telegram sem target=_blank"
+
+assert "https://dialnet.unirioja.es/descarga/articulo/8801901.pdf" in html, "fonte do estudo faltando"
+assert "1 em cada 3" in html, "número do estudo faltando"
+assert "dados fictícios" in low, "aviso de dados fictícios faltando"
+assert "prefers-reduced-motion" in html, "sem suporte a movimento reduzido"
+
+allowed = ("https://t.me/", "https://github.com/", "https://dialnet.unirioja.es/", "https://fonts.googleapis.com", "https://fonts.gstatic.com")
+for url in re.findall(r'(?:src|href)="(https?://[^"]+)"', html):
+    assert url.startswith(allowed), f"recurso externo não permitido: {url}"
+
+for word in ["depoimento", "certificad", "parceiros"]:
+    assert word not in low, f"palavra proibida: {word}"
+
+print("ok")

@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nina · quem cuida de quem cuida</title>
+<meta name="description" content="A cuidadora manda um áudio no fim do turno. A Nina organiza o dia e conta para quem chega, do jeito de cada um.">
+<meta name="theme-color" content="#faf6f0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 26'%3E%3Ccircle cx='13' cy='13' r='11' fill='%23f2a07b'/%3E%3Ccircle cx='23' cy='13' r='11' fill='%2394b89c' fill-opacity='.85'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --paper: #faf6f0;
+  --surface: #ffffff;
+  --chat: #f6efe6;
+  --line: #ece4d9;
+  --line-strong: #ddd2c4;
+  --ink: #2b2420;
+  --muted: #6b5f55;
+  --accent: #f2a07b;
+  --accent-soft: #fde6d9;
+  --accent-strong: #a84d26;
+  --sage: #94b89c;
+  --sage-soft: #e5efe6;
+  --sage-ink: #3b6847;
+  --amber: #e0952b;
+  --amber-soft: #fcefd9;
+  --amber-ink: #8a560c;
+  --r-cell: 12px;
+  --r-bubble: 18px;
+  --r-card: 24px;
+  --r-panel: 32px;
+  --shadow: 0 30px 60px -30px rgba(43, 36, 32, 0.32);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: "Geist", "Helvetica Neue", Arial, sans-serif; font-size: 18px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; overflow-x: clip;
+}
+h1, h2, h3, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+svg { flex: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+section[id] { scroll-margin-top: 80px; }
+.tabular { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* layout */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 96px 20px; }
+@media (min-width: 1024px) { .wrap { padding: 128px 40px; } }
+.h2 { max-width: 820px; font-size: clamp(34px, 5vw, 50px); font-weight: 700; line-height: 1.04; letter-spacing: -0.045em; text-wrap: balance; }
+.lead { color: var(--muted); font-size: 20px; line-height: 1.5; }
+.eyebrow { font-size: 14px; font-weight: 500; color: var(--muted); }
+.card { background: var(--surface); border-radius: var(--r-card); padding: 28px; }
+.card h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 8px; }
+.card p { color: var(--muted); }
+.grid3 { display: grid; gap: 16px; margin-top: 40px; }
+@media (min-width: 800px) { .grid3 { grid-template-columns: repeat(3, 1fr); } }
+
+/* botões */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  height: 52px; padding: 0 24px; border-radius: 999px; font-size: 17px; font-weight: 500;
+  text-decoration: none; transition: background-color .2s, border-color .2s;
+}
+.btn-primary { background: var(--ink); color: #fff; }
+.btn-primary:hover { background: #463b34; }
+.btn-secondary { background: var(--surface); border: 1px solid var(--line-strong); }
+.btn-secondary:hover { border-color: var(--muted); }
+.btn-sm { height: 42px; padding: 0 18px; font-size: 15px; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* menu */
+.nav {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; background: rgba(250, 246, 240, 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+@media (min-width: 1024px) { .nav { padding: 14px 40px; } }
+.nav-links { display: flex; align-items: center; gap: 28px; font-size: 16px; }
+.nav-links a:not(.btn) { text-decoration: none; display: none; }
+.nav-links a:not(.btn):hover { color: var(--muted); }
+@media (min-width: 800px) { .nav-links a:not(.btn) { display: inline; } }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 26px; font-weight: 600; letter-spacing: -0.06em; }
+
+/* hero */
+.hero { max-width: 1100px; margin: 0 auto; padding: 64px 20px 48px; text-align: center; }
+.pill { display: inline-block; border-radius: 999px; background: var(--accent-soft); padding: 7px 16px; font-size: 14px; font-weight: 500; color: var(--accent-strong); }
+.hero h1 { margin: 24px auto 20px; font-size: clamp(46px, 8vw, 84px); font-weight: 700; line-height: 0.98; letter-spacing: -0.055em; }
+.hero .lead { max-width: 660px; margin: 0 auto; font-size: clamp(19px, 2.2vw, 22px); }
+.hero .btns { justify-content: center; margin-top: 32px; }
+.hero small { display: block; margin-top: 14px; font-size: 14px; color: var(--muted); }
+
+/* painel vivo: o degradê mexe só com transform */
+.live { position: relative; isolation: isolate; overflow: hidden; background: #f3ebe1; border-radius: var(--r-panel); }
+.live::before {
+  content: ""; position: absolute; inset: -20%; z-index: -1;
+  background:
+    radial-gradient(55% 65% at 15% 20%, #f2a07b77 0%, transparent 60%),
+    radial-gradient(50% 60% at 88% 15%, #94b89c66 0%, transparent 65%),
+    radial-gradient(70% 70% at 60% 95%, #ffffff 0%, transparent 60%);
+  animation: drift 14s ease-in-out infinite alternate; will-change: transform;
+}
+@keyframes drift { from { transform: translate3d(-4%, -3%, 0) scale(1); } to { transform: translate3d(5%, 4%, 0) scale(1.08); } }
+
+/* história */
+.story { padding: 0 12px; overflow-anchor: none; }
+@media (min-width: 640px) { .story { padding: 0 24px; } }
+@media (min-width: 1024px) { .story { padding: 0 40px; } }
+.story.on { height: 320vh; }
+.stage { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px; }
+.story.on .stage { position: sticky; top: 72px; height: calc(100svh - 84px); max-height: 800px; justify-content: flex-start; }
+@media (min-width: 640px) { .stage { padding: 24px; } }
+@media (min-width: 1024px) { .stage { gap: 22px; } .story.on .stage { justify-content: center; } }
+.stage-row { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 1100px; }
+@media (min-width: 1024px) { .stage-row { flex-direction: row; align-items: flex-start; justify-content: center; gap: 28px; } }
+.day { background: var(--surface); border-radius: var(--r-card); padding: 18px; box-shadow: var(--shadow); min-width: 0; }
+@media (min-width: 1024px) { .day { flex: 1; max-width: 640px; padding: 24px; } }
+.day-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 6px; }
+.day-head b { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+.rows > li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 16px; line-height: 1.35; }
+@media (min-width: 1024px) { .rows > li { padding: 14px 0; font-size: 17px; } }
+.rows > li:first-child { border-top: 0; }
+/* celular: o painel inteiro precisa caber na tela presa, então as linhas ficam enxutas */
+@media (max-width: 639px) {
+  .rows > li { padding: 8px 0; font-size: 15px; }
+  .rows .ico { display: none; }
+  .rows .what small:not(.keep) { display: none; }
+  .day-head b { font-size: 16px; }
+}
+.ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--chat); color: var(--ink); }
+.rows .what { flex: 1; min-width: 0; }
+.rows .what small { display: block; font-size: 13px; color: var(--muted); }
+.bar { display: block; height: 6px; margin-top: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 67%; border-radius: inherit; background: var(--sage); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border-radius: 999px; padding: 4px 11px; font-size: 13px; font-weight: 500; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.chip.ok { background: var(--sage-soft); color: var(--sage-ink); }
+.chip.warn { background: var(--amber-soft); color: var(--amber-ink); }
+.flash { animation: flash .5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes flash { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.phone { overflow: hidden; background: var(--chat); border-radius: var(--r-card); box-shadow: var(--shadow); }
+@media (min-width: 1024px) { .phone { width: 410px; flex: none; } }
+.phone-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--line); line-height: 1.2; }
+.phone-head b { display: block; font-weight: 600; font-size: 17px; }
+.phone-head span { font-size: 13px; color: var(--muted); }
+/* rosto do bot: espaço reservado até desenharmos o personagem */
+.bot-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--ink); font-weight: 700; font-size: 19px; flex: none; }
+.msgs { display: flex; flex-direction: column; justify-content: flex-end; height: 190px; overflow: hidden; padding: 12px 14px 4px; }
+@media (min-width: 640px) { .msgs { height: 340px; padding: 16px 18px 4px; } }
+
+/* balões */
+.b { display: grid; grid-template-rows: 1fr; padding-bottom: 10px; }
+.b > div { min-height: 0; overflow: hidden; display: flex; }
+.b .t { max-width: 88%; padding: 10px 14px; border-radius: var(--r-bubble); font-size: 15.5px; line-height: 1.4; background: var(--surface); }
+.b.me > div { justify-content: flex-start; }
+.b.me .t { border-top-left-radius: 6px; }
+.b.nina > div { justify-content: flex-end; }
+.b.nina .t { background: var(--accent-soft); border-top-right-radius: 6px; }
+.b.ev > div { justify-content: center; }
+.b.ev .t { padding: 5px 13px; border-radius: 999px; font-size: 13px; color: var(--muted); }
+.b .t ul { margin-top: 4px; }
+.b .t li::before { content: "• "; }
+.b .t small { display: block; margin-top: 6px; font-size: 13px; color: var(--muted); font-style: italic; }
+.story.on .b:not([hidden]), .phone-static .b { animation: bubble .42s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes bubble { from { grid-template-rows: 0fr; opacity: 0; transform: translateY(8px); } to { grid-template-rows: 1fr; opacity: 1; transform: none; } }
+.audio { display: flex; align-items: center; gap: 10px; }
+.audio .play { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; }
+.wave { display: flex; align-items: center; gap: 2px; height: 22px; }
+.wave i { width: 3px; border-radius: 2px; background: var(--muted); opacity: .55; }
+.dots { display: flex; gap: 5px; padding: 5px 2px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-strong); animation: dot 1s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+
+.caption { display: flex; align-items: center; gap: 14px; max-width: 100%; padding: 10px 18px 10px 12px; border-radius: 999px; background: var(--surface); box-shadow: 0 10px 30px -18px rgba(43,36,32,.4); font-size: 14px; font-weight: 500; }
+.caption .steps { display: flex; gap: 6px; flex: none; }
+.caption .steps i { width: 6px; height: 6px; border-radius: 99px; background: var(--line-strong); transition: all .3s; }
+.caption .steps i.done { background: var(--ink); }
+.caption .steps i.now { width: 18px; background: var(--ink); }
+.story:not(.on) .caption .steps { display: none; }
+.fict { font-size: 13px; color: var(--muted); }
+
+/* problema */
+.stat { display: grid; gap: 16px; margin-top: 40px; }
+@media (min-width: 800px) { .stat { grid-template-columns: 1.1fr 2fr; } }
+.stat .big { background: var(--accent-soft); border-radius: var(--r-card); padding: 32px; }
+.stat .big strong { display: block; font-size: clamp(56px, 8vw, 84px); font-weight: 700; line-height: 1; letter-spacing: -0.05em; }
+.stat .big p { margin-top: 14px; font-size: 19px; }
+.stat .big small { display: block; margin-top: 14px; font-size: 14px; color: var(--muted); }
+.stat .cards { display: grid; gap: 16px; }
+@media (min-width: 640px) { .stat .cards { grid-template-columns: 1fr 1fr; } .stat .cards .card:last-child { grid-column: span 2; } }
+
+/* como funciona */
+.hiw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: 48px; overflow-anchor: none; }
+.hiw ol { display: flex; flex-direction: column; gap: 56px; }
+.hiw > ol > li > .n { font-size: 14px; font-weight: 500; color: var(--muted); }
+.hiw > ol > li > h3 { margin-top: 6px; font-size: 30px; font-weight: 700; line-height: 1.12; letter-spacing: -0.04em; }
+.hiw > ol > li > p { margin-top: 12px; max-width: 460px; color: var(--muted); }
+.hiw .visual { margin-top: 24px; }
+.hiw-stage { display: none; }
+@media (min-width: 1024px) {
+  .hiw.on { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 64px; }
+  .hiw.on ol { gap: 0; }
+  .hiw.on > ol > li { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; opacity: .35; transition: opacity .3s; }
+  .hiw.on > ol > li.active { opacity: 1; }
+  .hiw.on > ol > li .visual { display: none; }
+  .hiw.on .hiw-stage { display: block; }
+  .hiw-stage > div { position: sticky; top: calc(50vh - 200px); }
+  .hiw-stage .visual { margin: 0; animation: flash .5s ease-out both; }
+}
+.v { border-radius: var(--r-card); background: var(--surface); padding: 20px; box-shadow: var(--shadow); }
+.v.chatv { background: var(--chat); padding: 18px 18px 8px; }
+.v-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 14px; font-weight: 500; color: var(--muted); }
+.v-head .bot-avatar { width: 34px; height: 34px; font-size: 15px; }
+.confirm { display: flex; gap: 8px; margin-top: 10px; }
+.confirm span { border-radius: 999px; background: var(--surface); padding: 6px 12px; font-size: 14px; font-weight: 500; }
+.agenda li { display: grid; grid-template-columns: 54px 40px 1fr auto; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 16px; }
+.agenda li:first-child { border-top: 0; }
+.agenda .h { font-weight: 600; }
+.agenda .who { font-size: 13px; color: var(--muted); }
+.shift { margin: 10px 0 2px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.alert { display: flex; gap: 12px; border-radius: var(--r-cell); background: var(--amber-soft); padding: 14px; }
+.alert b { display: block; }
+.alert p, .doc p { font-size: 15px; color: var(--muted); }
+.doc { margin-top: 12px; border-radius: var(--r-cell); background: var(--chat); padding: 16px; }
+.doc b { display: block; margin-bottom: 6px; }
+.doc li { font-size: 15px; padding: 3px 0; }
+.doc li::before { content: "• "; color: var(--muted); }
+
+/* segurança */
+.safe { padding: 40px 24px; }
+@media (min-width: 800px) { .safe { padding: 64px; } }
+.safe .grid { display: grid; gap: 16px; margin-top: 40px; }
+@media (min-width: 800px) { .safe .grid { grid-template-columns: 1fr 1fr; } }
+.safe .card { background: rgba(255, 255, 255, .82); }
+
+/* nossa história e final */
+.quote { margin-top: 14px; max-width: 920px; font-size: clamp(26px, 3.6vw, 38px); font-weight: 500; line-height: 1.25; letter-spacing: -0.035em; text-wrap: pretty; }
+.final { text-align: center; }
+.final .h2 { margin: 0 auto; font-size: clamp(40px, 6vw, 60px); }
+.final .lead { margin-top: 16px; }
+.final .btns { justify-content: center; margin-top: 32px; }
+footer { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding: 40px 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+@media (min-width: 800px) { footer { flex-direction: row; align-items: center; justify-content: space-between; } }
+@media (min-width: 1024px) { footer { padding: 40px; } }
+footer .logo { font-size: 22px; color: var(--ink); }
+
+/* entrada ao rolar: a classe que esconde só entra pelo JS */
+.reveal { opacity: 0; transform: translateY(16px); }
+.reveal.in { opacity: 1; transform: none; transition: opacity .6s ease-out, transform .6s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pos" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18M5 18v-5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v5"/><circle cx="8" cy="8" r="2"/><path d="M15 3.5a4 4 0 0 1 3.5 4.5M18.5 8l1.5-1.5M18.5 8 17 6.5"/></symbol>
+  <symbol id="i-agua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5Z"/></symbol>
+  <symbol id="i-prato" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M3 4v5M21 4v16"/></symbol>
+  <symbol id="i-remedio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="m9.2 8 5.6 8"/></symbol>
+  <symbol id="i-olho" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-sino" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16ZM10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-tg" viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5ZM9.5 14.3l8.6-5.4c.4-.3.8-.1.5.2l-7.1 6.4-.3 3.1-1.7-4.3Z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5L8 5.5Z"/></symbol>
+  <symbol id="logo" viewBox="0 0 36 26"><circle cx="13" cy="13" r="11" fill="#f2a07b"/><circle cx="23" cy="13" r="11" fill="#94b89c" fill-opacity=".85"/></symbol>
+</svg>
+
+<nav class="nav" aria-label="Principal">
+  <a href="#topo" class="logo" aria-label="Nina, início"><svg width="36" height="26" aria-hidden="true"><use href="#logo"/></svg>nina</a>
+  <div class="nav-links">
+    <a href="#como-funciona">Como funciona</a>
+    <a href="#seguranca">Segurança</a>
+    <a class="btn btn-primary btn-sm" href="https://t.me/nina_hack_ia_bot" target="_blank" rel="noopener">Falar com a Nina</a>
+  </div>
+</nav>
+
+<main>
+  <section id="topo" class="hero">
+    <span class="pill">Para famílias que revezam o cuidado de um idoso em casa</span>
+    <h1>Quem cuida de quem cuida.</h1>
+    <p class="lead">A cuidadora manda um áudio no fim do turno. A Nina organiza o dia e conta para quem chega, do jeito de cada um.</p>
+    <div class="btns">
+      <a class="btn btn-primary" href="https://t.me/nina_hack_ia_bot" target="_blank" rel="noopener"><svg width="20" height="20" aria-hidden="true"><use href="#i-tg"/></svg>Falar com a Nina no Telegram</a>
+      <a class="btn btn-secondary" href="#historia">Ver como ela ajuda</a>
+    </div>
+  </section>
+
+  <section id="historia" class="story" aria-label="Exemplo de uma troca de turno">
+    <div class="stage live">
+      <div class="stage-row">
+        <div class="day">
+          <div class="day-head">
+            <b>Dona Maria, 84 · hoje</b>
+            <span class="chip warn" data-until="2" hidden>3 pendências antes da troca de turno</span>
+            <span class="chip ok" data-from="3">Tudo registrado · troca às 14h</span>
+          </div>
+          <ul class="rows">
+            <li>
+              <span class="ico"><svg width="22" height="22" aria-hidden="true"><use href="#i-pos"/></svg></span>
+              <span class="what">Posição
+                <small data-until="2" hidden>Última mudança às 10h, de costas</small>
+                <small data-from="3">Lado direito desde 12h · próxima às 14h, lado esquerdo</small>
+              </span>
+              <span class="chip warn" data-until="2" hidden>Atrasada</span>
+              <span class="chip ok" data-from="3">Em dia</span>
+            </li>
+            <li>
+              <span class="ico"><svg width="22" height="22" aria-hidden="true"><use href="#i-agua"/></svg></span>
+              <span class="what">Água
+                <small class="tabular keep"><span data-until="2" hidden>400</span><span data-from="3">1.000</span> de 1.500 ml</small>
+                <span class="bar" aria-hidden="true"><i></i></span>
+              </span>
+              <span class="chip warn" data-until="2" hidden>Pouca água</span>
+              <span class="chip ok" data-from="3">No caminho</span>
+            </li>
+            <li>
+              <span class="ico"><svg width="22" height="22" aria-hidden="true"><use href="#i-prato"/></svg></span>
+              <span class="what">Almoço
+                <small data-until="2" hidden>Sem registro</small>
+                <small data-from="3">Comeu metade</small>
+              </span>
+              <span class="chip warn" data-until="2" hidden>Pendente</span>
+              <span class="chip ok" data-from="3">Feito</span>
+            </li>
+            <li>
+              <span class="ico"><svg width="22" height="22" aria-hidden="true"><use href="#i-remedio"/></svg></span>
+              <span class="what">Metformina 850 mg · 12h
+                <small data-until="2" hidden>Sem registro</small>
+                <small data-from="3">Dada no almoço</small>
+              </span>
+              <span class="chip warn" data-until="2" hidden>Pendente</span>
+              <span class="chip ok" data-from="3">Feito</span>
+            </li>
+            <li data-from="3">
+              <span class="ico"><svg width="22" height="22" aria-hidden="true"><use href="#i-olho"/></svg></span>
+              <span class="what">Pele avermelhada nas costas
+                <small>Contado pela Joana às 13:50</small>
+              </span>
+              <span class="chip warn">Observar</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="phone">
+          <div class="phone-head">
+            <span class="bot-avatar" aria-hidden="true">N</span>
+            <div><b>Nina</b><span>no Telegram · cuidado da Dona Maria</span></div>
+          </div>
+          <div class="msgs" aria-live="polite">
+            <div class="b me" data-from="1"><div><div class="t">
+              <span class="audio"><span class="play"><svg width="14" height="14" aria-hidden="true"><use href="#i-play"/></svg></span><span class="wave" aria-hidden="true"></span><span class="tabular">0:14</span></span>
+              <small>“Virei ela pro lado direito ao meio-dia, bebeu uns 600 de água, almoçou metade e dei a metformina no almoço. A pele embaixo das costas tá meio vermelha.”</small>
+            </div></div></div>
+            <div class="b nina" data-only="2" hidden><div><div class="t"><span class="dots" aria-label="Nina está escrevendo"><i></i><i></i><i></i></span></div></div></div>
+            <div class="b nina" data-from="3"><div><div class="t">Anotei tudo ✅ Obrigada, Joana. Bom descanso!</div></div></div>
+            <div class="b ev" data-from="4"><div><div class="t">Passagem para a cuidadora da tarde</div></div></div>
+            <div class="b nina" data-from="4"><div><div class="t"><b>Passagem das 14h</b>
+              <ul><li>14h: virar para o lado esquerdo</li><li>Água: 1.000 de 1.500 ml</li><li>Almoço: metade · metformina dada</li><li>Pele avermelhada nas costas: observar</li></ul>
+            </div></div></div>
+            <div class="b ev" data-from="5"><div><div class="t">A mesma passagem, para o Pedro (neto)</div></div></div>
+            <div class="b nina" data-from="5"><div><div class="t">Oi, Pedro! A vó passou bem a manhã 💛 Às duas, vira ela pro lado esquerdo e coloca um travesseiro entre os joelhos. Ela bebeu pouca água, então oferece um copinho a cada hora. E dá uma olhadinha na pele das costas, tá meio vermelha.</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="caption" aria-hidden="true">
+        <span class="steps"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="cap-text">A mesma passagem, do jeito de cada um</span>
+      </div>
+      <p class="fict">Exemplo com dados fictícios.</p>
+    </div>
+  </section>
+
+  <section id="problema" class="wrap">
+    <h2 class="h2" data-reveal>Quando o cuidado é revezado, a informação se perde no caminho.</h2>
+    <div class="stat">
+      <div class="big" data-reveal>
+        <strong>1 em cada 3</strong>
+        <p>idosos acamados em atendimento domiciliar tinha úlcera por pressão, a escara, num estudo com 194 pessoas.</p>
+        <small>Prevalência de 31,4%. <a href="https://dialnet.unirioja.es/descarga/articulo/8801901.pdf" target="_blank" rel="noopener">Ver o estudo</a></small>
+      </div>
+      <div class="cards">
+        <div class="card" data-reveal><h3>Áudios soltos no WhatsApp</h3><p>O que a cuidadora contou de manhã some no meio da conversa da família.</p></div>
+        <div class="card" data-reveal><h3>O caderno na geladeira</h3><p>Cada um anota de um jeito, quando lembra. Ninguém tem a visão completa.</p></div>
+        <div class="card" data-reveal><h3>A piora que ninguém vê</h3><p>Três dias bebendo pouca água só aparecem quando alguém junta os dias. Quase nunca alguém junta.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="como-funciona" class="wrap">
+    <h2 class="h2" data-reveal>Como funciona</h2>
+    <div class="hiw">
+      <ol>
+        <li>
+          <span class="n tabular">01</span>
+          <h3>Conte uma vez quem ela é</h3>
+          <p>Mande a receita ou o resumo da alta e um áudio contando a rotina. A Nina monta o cadastro: remédios, água, mudança de posição e a escala. A família confere antes de valer.</p>
+          <div class="visual">
+            <div class="v chatv">
+              <div class="b me"><div><div class="t">📄 resumo_alta.pdf</div></div></div>
+              <div class="b nina"><div><div class="t">Li o resumo da alta da sua mãe. Anotei:
+                <ul><li>mudar de posição a cada 2 horas</li><li>1,5 litro de água por dia</li><li>Losartana 50 mg às 8h</li><li>Metformina 850 mg às 12h e às 18h</li></ul>
+                Confere se está certo?
+                <div class="confirm"><span>✅ Está certo</span><span>✏️ Corrigir</span></div>
+              </div></div></div>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="n tabular">02</span>
+          <h3>A agenda do dia se monta sozinha</h3>
+          <p>Remédios, refeições, água e a mudança de posição a cada 2 horas, já divididos por turno e por pessoa.</p>
+          <div class="visual">
+            <div class="v">
+              <div class="v-head">Hoje · Dona Maria</div>
+              <p class="shift">Manhã · Joana</p>
+              <ul class="agenda tabular">
+                <li><span class="h">08:00</span><span class="ico"><svg width="20" height="20" aria-hidden="true"><use href="#i-remedio"/></svg></span><span>Losartana em jejum</span><span class="chip ok">Feito</span></li>
+                <li><span class="h">10:00</span><span class="ico"><svg width="20" height="20" aria-hidden="true"><use href="#i-pos"/></svg></span><span>Virar de costas</span><span class="chip ok">Feito</span></li>
+                <li><span class="h">12:00</span><span class="ico"><svg width="20" height="20" aria-hidden="true"><use href="#i-prato"/></svg></span><span>Almoço e metformina</span><span class="chip ok">Feito</span></li>
+              </ul>
+              <p class="shift">Tarde · Pedro</p>
+              <ul class="agenda tabular">
+                <li><span class="h">14:00</span><span class="ico"><svg width="20" height="20" aria-hidden="true"><use href="#i-pos"/></svg></span><span>Virar para o lado esquerdo</span><span class="who">a seguir</span></li>
+                <li><span class="h">15:00</span><span class="ico"><svg width="20" height="20" aria-hidden="true"><use href="#i-agua"/></svg></span><span>Oferecer água</span><span class="who">a seguir</span></li>
+                <li><span class="h">18:00</span><span class="ico"><svg width="20" height="20" aria-hidden="true"><use href="#i-remedio"/></svg></span><span>Jantar e metformina</span><span class="who">a seguir</span></li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="n tabular">03</span>
+          <h3>Quem cuida só fala</h3>
+          <p>No fim do turno, um áudio no Telegram, do jeito que já se faz no WhatsApp. A Nina entende e atualiza o dia. Sem formulário.</p>
+          <div class="visual">
+            <div class="v chatv">
+              <div class="v-head"><span class="bot-avatar" aria-hidden="true">N</span>Nina no Telegram</div>
+              <div class="b me"><div><div class="t"><span class="audio"><span class="play"><svg width="14" height="14" aria-hidden="true"><use href="#i-play"/></svg></span><span class="wave" aria-hidden="true"></span><span class="tabular">0:14</span></span></div></div></div>
+              <div class="b nina"><div><div class="t">Anotei tudo ✅ Obrigada, Joana. Bom descanso!</div></div></div>
+              <div class="b ev"><div><div class="t">4 tarefas marcadas como feitas</div></div></div>
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="n tabular">04</span>
+          <h3>Quem chega já sabe tudo</h3>
+          <p>Cada troca de turno começa com um resumo escrito para quem vai ler. Se algo atrasa, a Nina avisa quem coordena. E antes da consulta, o resumo dos últimos dias fica pronto para o médico.</p>
+          <div class="visual">
+            <div class="v">
+              <div class="alert">
+                <span class="ico" style="background:#fff"><svg width="20" height="20" aria-hidden="true"><use href="#i-sino"/></svg></span>
+                <div><b>Mudança de posição atrasada</b><p>Era para as 16h. A Cláudia, que coordena o cuidado, foi avisada.</p></div>
+              </div>
+              <div class="doc">
+                <b>Resumo para a consulta · últimos 7 dias</b>
+                <ul><li>Remédios: todos registrados</li><li>Água abaixo da meta nos últimos 3 dias</li><li>Pele avermelhada nas costas desde hoje</li><li>Perguntas para levar ao médico</li></ul>
+                <p style="margin-top:8px">Exemplo com dados fictícios · PDF pronto para imprimir</p>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ol>
+      <div class="hiw-stage" aria-hidden="true"><div></div></div>
+    </div>
+  </section>
+
+  <section id="para-quem" class="wrap">
+    <h2 class="h2" data-reveal>Para todo mundo que cuida, cada um do seu jeito.</h2>
+    <div class="grid3">
+      <div class="card" data-reveal><h3>Para a família que coordena</h3><p>Você vê o dia inteiro sem precisar ligar para ninguém, e só é chamada quando algo precisa de você.</p></div>
+      <div class="card" data-reveal><h3>Para quem está no turno</h3><p>Fala em vez de preencher. Chega sabendo o que ficou pendente e o que precisa fazer.</p></div>
+      <div class="card" data-reveal><h3>Para o médico</h3><p>Um resumo dos últimos dias, com água, alimentação, posição e remédios, pronto para a consulta.</p></div>
+    </div>
+  </section>
+
+  <section id="seguranca" class="wrap">
+    <div class="safe live" data-reveal>
+      <p class="eyebrow">Segurança</p>
+      <h2 class="h2" style="margin-top:12px">A IA ajuda. Quem decide é uma pessoa.</h2>
+      <div class="grid">
+        <div class="card"><h3>O crítico não depende da IA</h3><p>Horário de remédio, dose duplicada e mudança de posição atrasada são regras fixas, escritas no código.</p></div>
+        <div class="card"><h3>Nada vale sem conferência</h3><p>O cadastro e os remédios só entram depois que alguém da família confere.</p></div>
+        <div class="card"><h3>Não faz diagnóstico</h3><p>A Nina não diagnostica, não receita e não define dose. Ela organiza e avisa.</p></div>
+        <div class="card"><h3>Dados de saúde com cuidado</h3><p>Cada pessoa vê só o que precisa. No uso real, é preciso o consentimento do idoso ou do responsável (LGPD). Na demo, todos os dados são fictícios.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="nossa-historia" class="wrap">
+    <div data-reveal>
+      <p class="eyebrow">Por que fizemos</p>
+      <p class="quote">Um de nós tem a avó acamada, cuidada em casa por uma escala de cuidadoras. A gente viu de perto o caderno na geladeira, os áudios perdidos e a aflição de não saber como foi o dia. A Nina nasceu para que quem cuida também possa descansar.</p>
+    </div>
+  </section>
+
+  <section id="comecar" class="wrap final">
+    <div data-reveal>
+      <h2 class="h2">Diga oi para a Nina.</h2>
+      <p class="lead">Ela está no Telegram. Sem cadastro, sem aplicativo novo.</p>
+      <div class="btns">
+        <a class="btn btn-primary" href="https://t.me/nina_hack_ia_bot" target="_blank" rel="noopener"><svg width="20" height="20" aria-hidden="true"><use href="#i-tg"/></svg>Falar com a Nina no Telegram</a>
+        <a class="btn btn-secondary" href="https://github.com/pedroafmelo/nina" target="_blank" rel="noopener">Ver o código no GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="logo"><svg width="32" height="23" aria-hidden="true"><use href="#logo"/></svg>nina</span>
+  <p>Feito no Hack IA Brasil · João Pessoa, 2026</p>
+  <p>Demo com dados fictícios.</p>
+</footer>
+
+<script>
+(() => {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ondas dos áudios
+  const H = [8, 14, 20, 12, 18, 9, 16, 22, 11, 15, 7, 13, 19, 10, 6];
+  document.querySelectorAll(".wave").forEach((w) => { w.innerHTML = H.map((h) => `<i style="height:${h}px"></i>`).join(""); });
+
+  // história: o passo (0 a 5) vem de quanto o contêiner já rolou. Sem JS ou com movimento reduzido, fica no último passo.
+  const CAPS = [
+    "13:50 · a Joana está terminando o turno",
+    "Ela manda um áudio de 14 segundos",
+    "A Nina ouve e entende",
+    "O painel do dia se atualiza sozinho",
+    "Passagem de turno, versão para a cuidadora",
+    "A mesma passagem, versão para o Pedro",
+  ];
+  const story = document.querySelector(".story");
+  const dots = [...story.querySelectorAll(".steps i")];
+  const capText = story.querySelector(".cap-text");
+  const bar = story.querySelector(".bar i");
+  const parts = [...story.querySelectorAll("[data-from],[data-until],[data-only]")];
+  let current = -1;
+  const show = (step) => {
+    if (step === current) return;
+    current = step;
+    parts.forEach((el) => {
+      const d = el.dataset;
+      const visible = d.from ? step >= +d.from : d.until ? step <= +d.until : step === +d.only;
+      if (el.hidden === !visible) return;
+      el.hidden = !visible;
+      if (visible && !el.classList.contains("b")) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+    });
+    bar.style.width = step >= 3 ? "67%" : "27%";
+    dots.forEach((d, i) => { d.className = i < step ? "done" : i === step ? "now" : ""; });
+    capText.textContent = CAPS[step];
+  };
+  if (!reduced) {
+    story.classList.add("on");
+    const update = () => {
+      const total = story.offsetHeight - innerHeight;
+      const p = total > 0 ? -story.getBoundingClientRect().top / total : 1;
+      show(Math.max(0, Math.min(5, Math.floor(p * 6))));
+    };
+    update();
+    addEventListener("scroll", update, { passive: true });
+    addEventListener("resize", update);
+  } else {
+    show(5);
+  }
+
+  // como funciona: no desktop, o visual do passo ativo fica preso à direita
+  const hiw = document.querySelector(".hiw");
+  const steps = [...hiw.querySelectorAll(":scope > ol > li")];
+  const stage = hiw.querySelector(".hiw-stage > div");
+  hiw.classList.add("on");
+  const activate = (i) => {
+    steps.forEach((s, j) => s.classList.toggle("active", j === i));
+    stage.replaceChildren(steps[i].querySelector(".visual").cloneNode(true));
+  };
+  activate(0);
+  const io = new IntersectionObserver(
+    (es) => es.forEach((e) => e.isIntersecting && activate(steps.indexOf(e.target))),
+    { rootMargin: "-45% 0px -45% 0px" },
+  );
+  steps.forEach((s) => io.observe(s));
+
+  // entrada ao rolar, só para o que ainda está abaixo da dobra
+  if (!reduced) {
+    const rio = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      rio.unobserve(e.target);
+    }), { threshold: 0.15 });
+    document.querySelectorAll("[data-reveal]").forEach((el, i) => {
+      if (el.getBoundingClientRect().top < innerHeight) return;
+      el.classList.add("reveal");
+      el.style.transitionDelay = `${(i % 3) * 80}ms`;
+      rio.observe(el);
+    });
+  }
+})();
+</script>
+</body>
+</html>
