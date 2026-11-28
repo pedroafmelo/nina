@@ -52,7 +52,7 @@ def _relato_demo(texto, audio):
     for r in relatos:
         if _norm(r["texto"]) == _norm(texto or ""):
             return r["json"]
-    raise ForaDoRoteiro("No modo demo só os relatos do roteiro funcionam. Coloque GEMINI_API_KEY no .env para a IA ao vivo.")
+    raise ForaDoRoteiro("Sem GEMINI_API_KEY, só os exemplos do roteiro funcionam. Coloque GEMINI_API_KEY no .env para a IA ao vivo.")
 
 
 def _prompt(nome):
@@ -128,13 +128,48 @@ def _texto(prompt: str, dados: dict, key_prefix: str) -> str:
 def passagem(estado: dict, papel: str, nome_leitor: str) -> str:
     """papel: profissional | familia | principal"""
     arquivo = {"profissional": "passagem_profissional", "familia": "passagem_familia",
-               "principal": "passagem_familia"}[papel]
+               "principal": "como_principal"}[papel]
     if modo() == "demo":
         return demo()["passagem"]["profissional" if papel == "profissional" else "familia"]
     app = (estado.get("remedios") or {}).get("app") or "de remédios da família"
     ap = (estado.get("pessoa") or {}).get("apelido") or (estado.get("pessoa") or {}).get("nome", "a pessoa cuidada")
     prompt = _prompt(arquivo).replace("{nome}", nome_leitor).replace("{app}", app).replace("{apelido}", ap)
     return _texto(prompt, estado, f"passagem-{papel}-{nome_leitor}")
+
+
+# ---------- conversa livre (com proteções) ----------
+class Conversa(BaseModel):
+    tipo: Literal["registro", "pergunta", "conversa", "emergencia", "fora_do_tema"]
+    registro: Relato = Relato()
+    resumo_fala: str = ""
+    resposta: str = ""
+
+
+TOM = {"profissional": "objetivo e respeitoso, como numa passagem de plantão",
+       "familia": "carinhoso e simples, sem termos técnicos, como alguém da família",
+       "principal": "acolhedor e direto, de quem entende o cansaço de coordenar o cuidado"}
+
+
+def conversar(estado: dict, eu: dict, texto: str = None, audio: bytes = None, mime: str = "audio/ogg") -> dict:
+    """Entende a mensagem: é registro, pergunta, conversa, emergência ou fora do tema?"""
+    if modo() == "demo":
+        return {"tipo": "registro", "registro": _relato_demo(texto, audio), "resumo_fala": texto or "", "resposta": ""}
+    from google.genai import types
+    p = estado.get("pessoa") or {}
+    prompt = (_prompt("conversa").replace("{pessoa}", p.get("nome", "")).replace("{apelido}", p.get("apelido") or p.get("nome", ""))
+              .replace("{nome}", eu["nome"]).replace("{papel}", eu.get("descricao") or eu["papel"])
+              .replace("{tom}", TOM.get(eu["papel"], TOM["familia"]))
+              .replace("{estado}", json.dumps(estado, ensure_ascii=False, default=str)))
+    partes = [prompt]
+    if audio:
+        partes.append(types.Part.from_bytes(data=audio, mime_type=mime))
+    if texto:
+        partes.append(f"Mensagem de {eu['nome']}: {texto}")
+    resp = _cliente().models.generate_content(
+        model=GEMINI_MODEL, contents=partes,
+        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=Conversa,
+                                           temperature=0.2))
+    return resp.parsed.model_dump() if resp.parsed else Conversa.model_validate_json(resp.text).model_dump()
 
 
 # ---------- cadastro do zero, por conversa ----------

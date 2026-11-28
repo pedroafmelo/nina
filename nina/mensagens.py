@@ -293,4 +293,29 @@ AJUDA = ("Como falar comigo:\n"
          "📊 Como está: o painel do dia.\n"
          "📅 Agenda: consultas e quem acompanha.\n"
          "📄 Relatório pro médico: PDF dos últimos 7 dias.\n"
-         "🔄 Trocar: ver a demonstração ou cadastrar a sua família.")
+         "🔄 Trocar: testar com o exemplo ou cadastrar a sua família.")
+
+
+# ---------- conversa livre: respostas fixas (proteções) ----------
+EMERGENCIA = ("🚨 Se for urgente, ligue agora para o 192 (SAMU).\n"
+              "Fique com a pessoa, não dê comida nem remédio por conta própria. Já avisei a família.")
+SOBRE_DOSE = ("Sobre remédio e dose, quem decide é o médico 💛 "
+              "Se quiser, me fala a dúvida que eu anoto para levar na próxima consulta.")
+
+
+def fora_do_tema(p: dict) -> str:
+    return (f"Eu sou a Nina, e só consigo ajudar com o cuidado {de(p)} 💛\n"
+            f"Posso te contar como {ela(p)} está, anotar o que você fez, ver a agenda ou avisar alguém da família.")
+
+
+def pergunta_para_quem_cuida(alvo: str, quem_pergunta: str, p: dict) -> str:
+    return (f"Oi, {alvo}! 💛 {quem_pergunta} quer saber como {ap(p)} está agora.\n"
+            "Me manda um áudio rapidinho contando? Eu já repasso.")
+
+
+def pergunta_feita(alvo: str) -> str:
+    return f"Perguntei para {alvo} 💛 Assim que responder, eu te conto aqui."
+
+
+def resposta_da_pergunta(quem: str, fala: str, p: dict) -> str:
+    return f"💬 {quem} respondeu sobre {ap(p)}:\n“{fala}”"

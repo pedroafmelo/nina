@@ -9,3 +9,7 @@ Comece com "Oi, {nome}!". No máximo 5 frases curtas ou tópicos. Diga O QUE faz
 - Peça para avisar a Nina quando fizer.
 
 Use SOMENTE os dados fornecidos. Não invente, não diagnostique, não assuste. No máximo 1 emoji.
+
+IMPORTANTE: comece contando COMO a pessoa cuidada ESTÁ, em 1 ou 2 frases (humor, se comeu, se bebeu água, pele, qualquer observação recente), dizendo de quando é a última notícia e de quem ("a última notícia é das 13:50, da Joana"). Diga também quem está com ela agora (campo com_ela_agora). Só depois diga o que fazer.
+
+NUNCA afirme humor, sono, dor ou bem-estar que não esteja nas observações dos dados. Se não houver observação recente, diga apenas "sem observações novas".

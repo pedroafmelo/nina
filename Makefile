@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: setup seed demo app bot perfil teste-ia
+.PHONY: setup seed testar app bot perfil teste-ia
 
 setup:
 	python3 -m venv .venv
@@ -11,10 +11,11 @@ setup:
 seed:
 	$(PY) -m nina.seed
 
-demo: seed
+# testa a Nina no navegador (conexão com o Gemini, sem Telegram), com o exemplo da Dona Maria do zero
+testar: seed
 	.venv/bin/streamlit run app.py
 
-# painel sem recriar os dados
+# navegador sem recriar os dados
 app:
 	.venv/bin/streamlit run app.py
 

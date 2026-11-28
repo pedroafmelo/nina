@@ -7,11 +7,15 @@ A Nina coordena o cuidado domiciliar de idosos acamados quando **várias pessoas
 > Outros apps organizam a informação do idoso. **A Nina organiza as pessoas que cuidam dele.**
 
 ## Como rodar
+**A Nina de verdade mora no Telegram** (melhor experiência: cada pessoa no próprio celular, com áudio e avisos):
 ```bash
 make setup        # cria .venv, instala dependências e cria o .env
-# coloque sua GEMINI_API_KEY no .env
-make demo         # recria os dados fictícios e abre o app no navegador
-make teste-ia     # (opcional) testa só a extração do relato pela IA
+# no .env: GEMINI_API_KEY (grátis em aistudio.google.com) e TELEGRAM_BOT_TOKEN (crie um bot no @BotFather)
+make bot          # e fale com o seu bot no Telegram: /start
+```
+**Só quer testar a conexão com o Gemini, sem Telegram?** (mesma Nina, no navegador):
+```bash
+make testar       # abre http://localhost:8501: testa o Gemini sem Telegram (sem chave, usa respostas gravadas)
 ```
 Requer Python 3.10+.
 
@@ -20,7 +24,7 @@ Requer Python 3.10+.
 make bot       # precisa de TELEGRAM_BOT_TOKEN no .env
 make perfil    # (uma vez) nome, foto, descrição e comandos do bot
 ```
-- **Ver a demonstração:** escolha ser Cláudia (filha), Joana (cuidadora) ou Pedro (neto).
+- **Testar com um exemplo (Dona Maria):** escolha ser Cláudia (filha), Joana (cuidadora) ou Pedro (neto).
 - **Cadastrar a sua família do zero:** por texto, áudio, foto da receita ou PDF. A Nina gera links de convite para cada cuidador.
 - No dia a dia: ✅ Cheguei · áudio com o que fez · 👋 Saindo (a passagem vai sozinha para o próximo) · avisos automáticos · consulta com quem tem carro.
 

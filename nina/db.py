@@ -61,6 +61,18 @@ CREATE TABLE IF NOT EXISTS presenca (
     entrada TEXT,      -- YYYY-MM-DD HH:MM (check-in)
     saida TEXT         -- YYYY-MM-DD HH:MM (check-out), NULL enquanto está no turno
 );
+CREATE TABLE IF NOT EXISTS pergunta (
+    id INTEGER PRIMARY KEY,
+    de_id INTEGER, para_id INTEGER, ts TEXT,
+    respondida INTEGER DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS mensagem (      -- histórico do chat no navegador (versão de teste sem Telegram)
+    id INTEGER PRIMARY KEY,
+    ts TEXT, cuidador_id INTEGER,
+    autor TEXT,          -- nina | eu
+    texto TEXT, botoes TEXT, usado INTEGER DEFAULT 0,
+    doc BLOB, doc_nome TEXT
+);
 CREATE TABLE IF NOT EXISTS aviso_enviado (
     chave TEXT PRIMARY KEY,
     ts TEXT

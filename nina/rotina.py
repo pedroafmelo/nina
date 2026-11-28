@@ -235,9 +235,27 @@ def salvar_relato(conn, relato: dict, cuidador_id: int, agora: datetime, origem=
     return feitos
 
 
+def ultimo_registro(conn, agora):
+    r = conn.execute("""SELECT r.*, c.nome AS autor FROM registro r LEFT JOIN cuidador c ON c.id=r.cuidador_id
+                        WHERE r.ts<=? ORDER BY r.ts DESC, r.id DESC LIMIT 1""", (agora.strftime(FMT),)).fetchone()
+    return {"hora": r["ts"][-5:], "dia": r["ts"][:10], "autor": r["autor"], "tipo": r["tipo"], "valor": r["valor"]} if r else None
+
+
+def com_ela_agora(conn, agora):
+    """Quem está cuidando agora: quem fez check-in, senão quem está na escala."""
+    pres = [dict(r) for r in conn.execute("""SELECT c.* FROM presenca p JOIN cuidador c ON c.id=p.cuidador_id
+                                            WHERE p.saida IS NULL ORDER BY p.entrada DESC""")]
+    if pres:
+        return pres[0]
+    return no_turno(conn, agora)
+
+
 def resumo_estado(conn, agora):
     """Dicionário com tudo que a IA precisa para escrever a passagem de turno."""
+    agora_com = com_ela_agora(conn, agora)
     return {
+        "ultimo_registro": ultimo_registro(conn, agora),
+        "com_ela_agora": agora_com["nome"] if agora_com else None,
         "pessoa": pessoa(conn),
         "agora": agora.strftime("%d/%m %H:%M"),
         "no_turno": no_turno(conn, agora),

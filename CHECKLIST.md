@@ -12,6 +12,7 @@ Prazo: **submeter até 15:30** (o limite oficial é 16:00).
 | 4 | **Docker**: `docker compose up` e pronto | ⬜ | — |
 | 5 | **Bot do Telegram**: o jurado testa no celular, e o aviso chega sozinho | ✅ confirmado | (este commit) |
 | 5b | **Cadastro do zero por conversa** + Nina com foto, nome e menu | ✅ no GitHub (aguarda o seu teste no celular) | (este commit) |
+| 5c | **Nina conversa de verdade** (com proteções) + "Como está" humano + perguntar a quem está cuidando + navegador com cara de Telegram | ✅ confirmado | (este commit) |
 | 6 | Acabamento: README final, vídeo de plano B, documento da submissão | ⬜ | — |
 
 ---
@@ -28,7 +29,7 @@ Prazo: **submeter até 15:30** (o limite oficial é 16:00).
 ```bash
 cd nina
 make setup     # só na primeira vez
-make demo      # abre http://localhost:8501
+make testar      # abre http://localhost:8501
 ```
 1. O topo mostra o aviso amarelo **"Modo demo"**. A barra lateral mostra **13:50** e "No turno: Joana".
 2. O painel aparece com 🔴 posição atrasada, 🟡 água 400 ml, 🔴 Metformina das 12:00 sem registro e os avisos para a Cláudia.
@@ -69,7 +70,7 @@ Fontes não oficiais indicam que o Flash-Lite tem a maior cota gratuita (cerca d
 cd nina
 make teste-ia                              # texto da Joana → JSON
 .venv/bin/python -m nina.ia demo/audios/joana.wav   # áudio → JSON
-make demo                                  # o aviso "Modo demo" NÃO aparece mais
+make testar                                  # o aviso "Modo demo" NÃO aparece mais
 ```
 1. No painel, **grave um áudio seu** (ex.: "virei ela pro lado esquerdo e dei dois copos de água"). O painel muda e o JSON aparece em "Por trás".
 2. Na aba **Passagem de turno**, clique em **Gerar**. Os textos são escritos pela IA na hora.
@@ -98,7 +99,7 @@ make demo                                  # o aviso "Modo demo" NÃO aparece ma
 - [x] **✅ Cheguei (check-in):** registra a entrada e envia as tarefas até o fim do turno (horários de virar com o lado, remédios, água que falta), no tom do papel, mais a passagem escrita pela IA. A Cláudia é avisada: "Joana chegou às 07:02".
 - [x] **👋 Saindo (check-out):** pergunta as pendências com botões ("Dei a Metformina das 12:00 ✅", "Virei agora ✅"), depois **Encerrar turno**. A passagem **vai sozinha para o próximo da escala**, e a Cláudia recebe "Joana encerrou o turno · tudo registrado ✅" (ou o que ficou pendente).
 - [x] `/avancar 120` adianta o relógio da demo, que é o mesmo do painel.
-- [x] O bot e o painel usam o mesmo banco. O `make demo` recria os dados, mas **mantém quem entrou pelo Telegram**.
+- [x] O bot e o painel usam o mesmo banco. O `make testar` recria os dados, mas **mantém quem entrou pelo Telegram**.
 - [x] Foto e documento recebem uma resposta educada ("por enquanto entendo áudio e texto").
 
 **Como conferir** (o ideal é usar 2 celulares, ou o Telegram Desktop + o celular)
@@ -139,6 +140,21 @@ make app     # terminal 2: o painel, sem recriar os dados
 **Testado aqui, com a IA ao vivo:** pessoa, equipe, **foto de receita** (`demo/receita_exemplo.jpg`, com "12/12h" virando 08:00 e 20:00) e rotina por texto, a família criada, os convites, o painel e as boas-vindas no masculino. A demonstração e o painel web seguem sem erro.
 
 **Como conferir:** no celular, `/start` → ✨ Cadastrar → responda por áudio → mande a foto `demo/receita_exemplo.jpg` (ou uma receita de verdade) → abra um link de convite em outro celular.
+
+## Etapa 5c: conversa humana, com proteções
+- [x] **Um cérebro só** (`nina/conversa.py`): o Telegram e o navegador mostram as mesmas respostas.
+- [x] **A Nina conversa:** cada mensagem é entendida como *registro*, *pergunta*, *conversa* (desabafo, cansaço), *emergência* ou *fora do tema*.
+- [x] **Proteções:** fora do tema → resposta fixa ("só consigo ajudar com o cuidado da vó"). Pedido de dose → "é com o médico; quer que eu anote a dúvida?" (regra no prompt **e** filtro no código). Tentativa de burlar as regras → ignorada. Emergência → resposta fixa com o 192, alerta urgente para a Cláudia e registro. A IA só usa os dados da família e não inventa humor nem horário.
+- [x] **💛 Como está:** diz **como a pessoa está** (última notícia, de quando e de quem), quem está com ela agora e as pendências. Para quem coordena, sem ordens.
+- [x] **💬 Perguntar pra quem está cuidando:** um botão manda "a Cláudia quer saber como a vó está, me manda um áudio?"; a resposta volta para a Cláudia **com as palavras de quem respondeu**.
+- [x] **Navegador com cara de Telegram** (`make testar`): conversa em bolhas, os mesmos botões, áudio, troca de pessoa para ver o celular de cada um, relógio e "recomeçar". No topo, o aviso: "A Nina de verdade mora no Telegram".
+- [x] Teclado do Telegram mais simples: ✅ Cheguei · 👋 Saindo · 💛 Como está · 📅 Agenda · 📄 Relatório · 🔄 Trocar.
+
+**Testado aqui, com a IA ao vivo:** pergunta, "Como está" (coordenadora e cuidadora), perguntar à Joana e a resposta repassada, desabafo, fora do tema, pedido de dose, tentativa de burlar, emergência, e o navegador inteiro no teste automático, sem erros.
+
+**Como conferir:** no Telegram, `/start` de novo (o teclado mudou) e converse à vontade, inclusive tentando tirar a Nina do assunto. No navegador, `make testar`.
+
+**Confirmado por você:** ⬜
 
 ## Etapa 6: acabamento
 - [ ] README com os 3 níveis (sem chave / com Gemini / com Telegram).

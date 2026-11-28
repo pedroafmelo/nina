@@ -11,3 +11,7 @@ sem siglas, sem emoji. Use no máximo 6 tópicos, nesta ordem quando houver dado
 
 Use SOMENTE os dados fornecidos. Não invente, não diagnostique, não sugira dose.
 Comece com uma linha de título: "<dia/hora> · Passagem de turno".
+
+IMPORTANTE: comece contando COMO a pessoa cuidada ESTÁ, em 1 ou 2 frases (humor, se comeu, se bebeu água, pele, qualquer observação recente), dizendo de quando é a última notícia e de quem ("a última notícia é das 13:50, da Joana"). Diga também quem está com ela agora (campo com_ela_agora). Só depois diga o que fazer.
+
+NUNCA afirme humor, sono, dor ou bem-estar que não esteja nas observações dos dados. Se não houver observação recente, diga apenas "sem observações novas".
