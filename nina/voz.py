@@ -4,6 +4,7 @@ import os
 import re
 
 VOZ = os.getenv("NINA_VOZ", "pt-BR-ThalitaMultilingualNeural")
+RESERVA = ["pt-BR-FranciscaNeural"]   # se a voz principal estiver fora do ar
 
 
 def para_fala(texto: str, limite: int = 480) -> str:
@@ -24,12 +25,15 @@ async def sintetizar(texto: str):
     fala = para_fala(texto)
     if not fala:
         return None
-    try:
-        import edge_tts
-        audio = b""
-        async for parte in edge_tts.Communicate(fala, VOZ, rate="+4%").stream():
-            if parte["type"] == "audio":
-                audio += parte["data"]
-        return audio or None
-    except Exception:
-        return None
+    import edge_tts
+    for voz in [VOZ] + [v for v in RESERVA if v != VOZ]:
+        try:
+            audio = b""
+            async for parte in edge_tts.Communicate(fala, voz, rate="+4%").stream():
+                if parte["type"] == "audio":
+                    audio += parte["data"]
+            if audio:
+                return audio
+        except Exception:
+            continue
+    return None
