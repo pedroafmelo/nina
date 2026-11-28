@@ -294,7 +294,9 @@ async def botao(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 async def verificar(ctx: ContextTypes.DEFAULT_TYPE):
     for banco in contas.bancos_ativos():
         try:
-            await despachar(ctx, banco, None, conversa.verificar(contas.conectar_banco(banco), "telegram"))
+            envios = conversa.verificar(contas.conectar_banco(banco), "telegram",
+                                        tem_aparelho=lambda cid, b=banco: bool(contas.chats(b, cid)))
+            await despachar(ctx, banco, None, envios)
         except Exception as e:
             log.exception("verificar %s: %s", banco, e)
 

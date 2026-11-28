@@ -84,3 +84,21 @@ def test_teclado_no_meio_do_cadastro():
     assert bot.bloqueio_cadastro({"etapa": "equipe"}, "✅ Cheguei")
     assert bot.bloqueio_cadastro({"etapa": "equipe"}, "Eu fico de manhã") is None
     assert bot.bloqueio_cadastro(None, "✅ Cheguei") is None
+
+
+# ---------- 6. aviso para quem ainda não entrou não se perde ----------
+def test_aviso_espera_a_pessoa_entrar(conn, gente):
+    claudia = gente["Cláudia"]["id"]
+    sem_claudia = conversa.verificar(conn, "t3", tem_aparelho=lambda cid: cid != claudia)
+    assert not [e for e in sem_claudia if e["para"] == claudia]
+    com_claudia = [e["texto"] for e in conversa.verificar(conn, "t3", tem_aparelho=lambda cid: True) if e["para"] == claudia]
+    assert len(com_claudia) == 3   # posição atrasada, metformina e consulta sem carro
+
+
+# ---------- 7. textos dos avisos ----------
+def test_textos_dos_avisos_da_claudia(conn, gente):
+    textos = [e["texto"] for e in conversa.verificar(conn, "t4") if e["para"] == gente["Cláudia"]["id"]]
+    assert any("Metformina" in t and "confirmada" in t for t in textos)
+    assert not any(t.startswith("🚨") for t in textos)            # 🚨 só para emergência de verdade
+    agua = [e["texto"] for e in conversa.verificar(conn, "t5") if "Água" in e["texto"]]
+    assert agua and "734" not in agua[0] and "1500" in agua[0].replace(".", "")

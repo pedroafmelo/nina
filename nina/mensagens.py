@@ -3,6 +3,12 @@ e a pessoa cuidada é chamada como a família chama ("a vó", "o Seu José")."""
 from . import rotina
 
 ICONE_NIVEL = {"rotina": "📝", "atencao": "🟡", "urgente": "🚨"}
+# 🚨 fica só para emergência relatada; atraso tem o ícone do assunto
+ICONE_AVISO = {"posicao": "⏰", "escala": "⏰", "remedio": "💊", "agua": "💧", "consulta": "📅", "urgente": "🚨"}
+
+
+def icone_aviso(a: dict) -> str:
+    return ICONE_AVISO.get(a.get("tipo"), "🚨" if a.get("nivel") == "urgente" else "🟡")
 DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
 
 
@@ -99,7 +105,7 @@ def painel(conn, agora) -> str:
         t.append("💊 " + " · ".join(f"{ic[r['status']]} {r['hora']} {r['nome']}" for r in rem["itens"]))
     avs = rotina.avisos(conn, agora)
     if avs:
-        t += ["", "Avisos:"] + [f"{'🚨' if a['nivel'] == 'urgente' else '🟡'} {a['texto']}" for a in avs]
+        t += ["", "Avisos:"] + [f"{icone_aviso(a)} {a['texto']}" for a in avs]
     return "\n".join(t)
 
 
@@ -132,7 +138,7 @@ def lembrete_posicao(c: dict, pos: dict, p: dict, vez: int = 0) -> str:
 def aviso(a: dict, vez: int = 0, p: dict = None) -> str:
     """Primeira vez: o aviso direto. Nas próximas (bem depois), outro jeito de falar."""
     if vez == 0 or p is None:
-        return f"{'🚨' if a['nivel'] == 'urgente' else '🟡'} {a['texto']}"
+        return f"{icone_aviso(a)} {a['texto']}"
     t = a.get("tipo")
     if t == "escala":
         quem = a.get("quem") or "quem está cuidando"
@@ -144,7 +150,7 @@ def aviso(a: dict, vez: int = 0, p: dict = None) -> str:
         return f"💧 Que tal oferecer um copinho de água agora? Hoje {ap(p)} bebeu {a['total']} ml (a meta é {a['meta']} ml)."
     if t == "consulta":
         return f"📅 Só lembrando: a consulta de {a.get('dia', '')} ainda está sem acompanhante com carro."
-    return f"{'🚨' if a['nivel'] == 'urgente' else '🟡'} {a['texto']}"
+    return f"{icone_aviso(a)} {a['texto']}"
 
 
 def urgente_para_principal(quem: str, texto: str) -> str:

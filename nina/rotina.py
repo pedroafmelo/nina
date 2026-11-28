@@ -151,6 +151,10 @@ def observacoes_recentes(conn, agora, dias=2):
         "SELECT * FROM registro WHERE tipo='observacao' AND ts>=? AND ts<=? ORDER BY ts", (desde, agora.strftime(FMT)))]
 
 
+def _ml(v):
+    return f"{int(v):,}".replace(",", ".")
+
+
 # ---------- avisos e escalonamento ----------
 def avisos(conn, agora):
     out = []
@@ -173,12 +177,13 @@ def avisos(conn, agora):
         if r["status"] == "atrasado":
             out.append({"tipo": "remedio", "id": f"remedio:{r['nome']}:{r['hora']}:{dia}", "nivel": "urgente",
                         "para": princ["nome"], "remedio": r["nome"], "hora": r["hora"],
-                        "texto": f"{r['nome']} das {r['hora']} não foi confirmado."})
+                        "texto": f"Dose de {r['nome']} das {r['hora']} ainda não foi confirmada."})
     agua = estado_agua(conn, agora)
     if agua["abaixo"]:
         out.append({"tipo": "agua", "id": f"agua:{dia}", "nivel": "atencao", "para": resp["nome"] if resp else princ["nome"],
                     "total": agua["total"], "meta": agua["meta"],
-                    "texto": f"Água abaixo do esperado: {agua['total']} ml de {agua['esperado_agora']} ml até agora."})
+                    "texto": f"Água abaixo do esperado: {_ml(agua['total'])} ml até agora. A esta hora, o esperado era uns "
+                            f"{_ml(round(agua['esperado_agora'] / 50) * 50)} ml (a meta do dia é {_ml(agua['meta'])} ml)."})
     for o in observacoes_recentes(conn, agora, dias=1):
         if o["detalhe"] == "urgente":
             out.append({"tipo": "urgente", "id": f"urgente:{o['id']}", "nivel": "urgente", "para": princ["nome"],

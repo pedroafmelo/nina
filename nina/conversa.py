@@ -288,8 +288,10 @@ def _ja_enviado(conn, chave):
     return False
 
 
-def verificar(conn, canal="telegram"):
-    """Lembretes e avisos que a Nina manda sozinha, sem repetir: cada assunto volta só bem depois, com outro texto."""
+def verificar(conn, canal="telegram", tem_aparelho=None):
+    """Lembretes e avisos que a Nina manda sozinha, sem repetir: cada assunto volta só bem depois, com outro texto.
+    tem_aparelho(cuidador_id): se ninguém entrou como essa pessoa, o aviso espera (não conta como enviado)."""
+    alcanca = (lambda cid: True) if tem_aparelho is None else tem_aparelho
     out = []
     p = rotina.pessoa(conn)
     agora = rotina.agora(conn)
@@ -298,14 +300,14 @@ def verificar(conn, canal="telegram"):
     quando = pos["quando"].strftime(FMT)
     por_nome = {c["nome"]: c["id"] for c in rotina.cuidadores(conn)}
     # mudança de posição: um lembrete só, para quem está com ela (o aviso de "atrasada" é o mesmo assunto)
-    if quem and pos["status"] in ("agora", "atrasada"):
+    if quem and pos["status"] in ("agora", "atrasada") and alcanca(quem["id"]):
         pode, vez = _pode_lembrar(conn, f"{canal}|posicao:{quando}|{quem['id']}", agora, "posicao")
         if pode:
             out.append(envio(quem["id"], mensagens.lembrete_posicao(quem, pos, p, vez)))
     if agora.hour >= 18:
         amanha = (agora + timedelta(days=1)).date().isoformat()
         for comp in conn.execute("SELECT * FROM compromisso WHERE dia=? AND responsavel_id IS NOT NULL", (amanha,)).fetchall():
-            if not _ja_enviado(conn, f"{canal}|vespera|{comp['id']}|{comp['responsavel_id']}"):
+            if alcanca(comp["responsavel_id"]) and not _ja_enviado(conn, f"{canal}|vespera|{comp['id']}|{comp['responsavel_id']}"):
                 r = rotina.cuidador(conn, comp["responsavel_id"])
                 dt = datetime.strptime(f"{comp['dia']} {comp['hora']}", FMT)
                 out.append(envio(r["id"], mensagens.lembrete_vespera(r["nome"], comp["tipo"], dt, comp["local"], p)))
@@ -315,7 +317,7 @@ def verificar(conn, canal="telegram"):
         if a["tipo"] == "posicao" and quem:              # já coberto pelo lembrete acima
             continue
         para = por_nome.get(a["para"])
-        if para is None:
+        if para is None or not alcanca(para):
             continue
         pode, vez = _pode_lembrar(conn, f"{canal}|{a['id']}|{para}", agora, a["tipo"])
         if not pode:
