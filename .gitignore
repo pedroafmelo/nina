@@ -7,3 +7,4 @@ nina.db
 nina.db-wal
 nina.db-shm
 nina/cache/
+dados/

@@ -15,6 +15,15 @@ make teste-ia     # (opcional) testa só a extração do relato pela IA
 ```
 Requer Python 3.10+.
 
+## Telegram: @nina_hack_ai_bot
+```bash
+make bot       # precisa de TELEGRAM_BOT_TOKEN no .env
+make perfil    # (uma vez) nome, foto, descrição e comandos do bot
+```
+- **Ver a demonstração:** escolha ser Cláudia (filha), Joana (cuidadora) ou Pedro (neto).
+- **Cadastrar a sua família do zero:** por texto, áudio, foto da receita ou PDF. A Nina gera links de convite para cada cuidador.
+- No dia a dia: ✅ Cheguei · áudio com o que fez · 👋 Saindo (a passagem vai sozinha para o próximo) · avisos automáticos · consulta com quem tem carro.
+
 ## Roteiro da demo
 1. Às **13:50** a Joana (cuidadora) está encerrando o turno. O painel mostra posição atrasada, pouca água e o remédio do meio-dia sem registro.
 2. Ela grava: *"virei ela pro lado direito ao meio-dia, bebeu uns 600 de água, almoçou metade e dei a metformina no almoço. A pele embaixo das costas tá meio vermelha."*

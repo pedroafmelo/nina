@@ -33,7 +33,9 @@ def main():
     criar_tabelas(conn)
     c = conn.cursor()
 
-    c.execute("INSERT INTO pessoa VALUES (1, 'Dona Maria', 84, 'Acamada · Hipertensão · Diabetes tipo 2', 1500, 120, 'nina', NULL)")
+    c.execute("INSERT INTO pessoa (id, nome, idade, condicoes, meta_agua_ml, intervalo_posicao_min, modo_remedio, "
+              "app_remedio, apelido, genero) VALUES (1, 'Dona Maria', 84, 'Acamada · Hipertensão · Diabetes tipo 2', "
+              "1500, 120, 'nina', NULL, 'a vó', 'f')")
 
     cuidadores = [
         (1, "Cláudia", "principal", "filha, coordena o cuidado", 1, 1),

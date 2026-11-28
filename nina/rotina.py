@@ -20,6 +20,15 @@ def agora(conn) -> datetime:
     return datetime.now(FUSO).replace(tzinfo=None, second=0, microsecond=0)
 
 
+def agora_real() -> datetime:
+    return datetime.now(FUSO).replace(tzinfo=None, second=0, microsecond=0)
+
+
+def _criado_em(conn):
+    r = conn.execute("SELECT criado_em FROM pessoa WHERE id=1").fetchone()
+    return _dt(r["criado_em"]) if r and r["criado_em"] else None
+
+
 def definir_relogio(conn, modo: str, valor: datetime = None):
     conn.execute("INSERT OR REPLACE INTO relogio VALUES (1, ?, ?)", (modo, valor.strftime(FMT) if valor else None))
     conn.commit()
@@ -73,6 +82,10 @@ def rotulo(pos):
     return ROTULO.get(pos, pos or "—")
 
 
+def apelido(p: dict) -> str:
+    return p.get("apelido") or p["nome"]
+
+
 def proxima_posicao(atual):
     i = ROTACAO_POSICOES.index(atual) if atual in ROTACAO_POSICOES else -1
     return ROTACAO_POSICOES[(i + 1) % len(ROTACAO_POSICOES)]
@@ -80,6 +93,8 @@ def proxima_posicao(atual):
 
 def estado_posicao(conn, agora):
     p = pessoa(conn)
+    if not p["intervalo_posicao_min"]:   # não é acamado: sem rodízio de posição
+        return {"ultima": None, "proxima": None, "quando": agora, "status": "desligado", "atraso_min": 0}
     ult = conn.execute("SELECT * FROM registro WHERE tipo='posicao' AND ts<=? ORDER BY ts DESC LIMIT 1",
                        (agora.strftime(FMT),)).fetchone()
     if not ult:
@@ -98,6 +113,10 @@ def estado_agua(conn, agora):
     # meta proporcional ao horário (6h–22h)
     frac = min(1.0, max(0.0, (agora.hour + agora.minute / 60 - 6) / 16))
     esperado = int(meta * frac)
+    criado = _criado_em(conn)
+    if criado and criado.date() == agora.date():   # cadastrou hoje: a meta conta a partir do cadastro
+        frac_criado = min(1.0, max(0.0, (criado.hour + criado.minute / 60 - 6) / 16))
+        esperado = int(meta * max(0.0, frac - frac_criado))
     return {"total": total, "meta": meta, "esperado_agora": esperado, "abaixo": total < esperado * 0.75}
 
 
@@ -107,10 +126,13 @@ def estado_remedios(conn, agora):
         dados = registros_do_dia(conn, agora, "remedio")
         return {"modo": "app", "app": p["app_remedio"], "confirmados": dados, "itens": []}
     dados = registros_do_dia(conn, agora, "remedio")
+    criado = _criado_em(conn)
     itens = []
     for r in conn.execute("SELECT * FROM remedio WHERE confirmado=1"):
         for h in r["horarios"].split(","):
             alvo = datetime.combine(agora.date(), datetime.strptime(h, "%H:%M").time())
+            if criado and alvo < criado:   # dose de antes do cadastro: não cobra
+                continue
             dado = any(d["valor"].lower() == r["nome"].lower() and abs((_dt(d["ts"]) - alvo).total_seconds()) < 3 * 3600
                        for d in dados)
             if dado: st = "dado"
@@ -297,7 +319,7 @@ def tarefas_ate(conn, agora, fim):
     p = pessoa(conn)
     pos = estado_posicao(conn, agora)
     posicoes, t, lado = [], pos["quando"], pos["proxima"]
-    while t <= fim and len(posicoes) < 8:
+    while pos["status"] != "desligado" and t <= fim and len(posicoes) < 8:
         posicoes.append({"hora": t, "lado": lado, "atrasada": t < agora - timedelta(minutes=TOLERANCIA_ATRASO_MIN)})
         lado = proxima_posicao(lado)
         t += timedelta(minutes=p["intervalo_posicao_min"])

@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: setup seed demo app bot teste-ia
+.PHONY: setup seed demo app bot perfil teste-ia
 
 setup:
 	python3 -m venv .venv
@@ -25,3 +25,7 @@ bot:
 # Teste rápido do Gemini: texto (ou áudio) -> JSON do relato
 teste-ia:
 	$(PY) -m nina.ia "virei ela pro lado direito ao meio-dia, bebeu uns 600 de água, almoçou metade e dei a metformina no almoço. A pele embaixo das costas tá meio vermelha"
+
+# nome, foto, descrição e comandos do bot (rodar uma vez)
+perfil:
+	$(PY) perfil_bot.py

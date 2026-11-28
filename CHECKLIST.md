@@ -11,6 +11,7 @@ Prazo: **submeter até 15:30** (o limite oficial é 16:00).
 | 3 | **Testes** (pytest) + checagem automática no GitHub (Actions) | ⬜ | — |
 | 4 | **Docker**: `docker compose up` e pronto | ⬜ | — |
 | 5 | **Bot do Telegram**: o jurado testa no celular, e o aviso chega sozinho | ✅ confirmado | (este commit) |
+| 5b | **Cadastro do zero por conversa** + Nina com foto, nome e menu | ✅ no GitHub (aguarda o seu teste no celular) | (este commit) |
 | 6 | Acabamento: README final, vídeo de plano B, documento da submissão | ⬜ | — |
 
 ---
@@ -120,6 +121,24 @@ make app     # terminal 2: o painel, sem recriar os dados
 **Ponto de atenção:** com a voz sintética, a IA às vezes entende "meio-dia" como 12:30. Com voz humana deve funcionar. Se acontecer, o horário fica meia hora deslocado.
 
 **Confirmado por você:** ⬜
+
+## Etapa 5b: cadastro do zero + Nina bonita
+**O que entrou**
+- [x] `/start` mostra duas opções: **👀 Ver a demonstração (Dona Maria)** ou **✨ Cadastrar minha família do zero**.
+- [x] Cadastro em 4 conversas. Em cada uma a pessoa responde por **texto, áudio, foto ou PDF**, e a Nina mostra o que entendeu, com **✅ Está certo / ✏️ Corrigir**:
+  1. **Quem vamos cuidar**: nome, idade, como chamam em casa ("o Seu Zé"), gênero, condições, se é acamado, alergias.
+  2. **Quem cuida**: cada pessoa com papel, dias, horários e carro. Depois: "Qual desses é você?"
+  3. **Remédios**: **foto da receita**, fala ou "usamos o app X". O humano confirma antes de valer.
+  4. **Rotina**: mudança de posição (2h se for acamado; desliga se não for) e meta de água, ajustável por fala ("a cada 3 horas e 2 litros").
+- [x] No fim, **links de convite** para cada pessoa (`t.me/nina_hack_ai_bot?start=…`). Quem abre já entra no papel certo, e quem cadastrou é avisado.
+- [x] **Cada família tem o próprio banco** (`dados/`, fora do Git). A demonstração continua intacta, e o painel web tem um seletor de família.
+- [x] Os textos usam o jeito de chamar da família ("Hora de virar o Seu Zé", "cuidar do Seu Zé", ele/ela).
+- [x] Família nova não recebe alerta de dose ou de água de antes do cadastro.
+- [x] **Visual:** o bot ficou com nome "Nina · quem cuida de quem cuida", **foto (logo do coração)**, descrição, descrição curta e menu de comandos (`make perfil`). O painel web ganhou o logo.
+
+**Testado aqui, com a IA ao vivo:** pessoa, equipe, **foto de receita** (`demo/receita_exemplo.jpg`, com "12/12h" virando 08:00 e 20:00) e rotina por texto, a família criada, os convites, o painel e as boas-vindas no masculino. A demonstração e o painel web seguem sem erro.
+
+**Como conferir:** no celular, `/start` → ✨ Cadastrar → responda por áudio → mande a foto `demo/receita_exemplo.jpg` (ou uma receita de verdade) → abra um link de convite em outro celular.
 
 ## Etapa 6: acabamento
 - [ ] README com os 3 níveis (sem chave / com Gemini / com Telegram).

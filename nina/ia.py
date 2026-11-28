@@ -132,8 +132,72 @@ def passagem(estado: dict, papel: str, nome_leitor: str) -> str:
     if modo() == "demo":
         return demo()["passagem"]["profissional" if papel == "profissional" else "familia"]
     app = (estado.get("remedios") or {}).get("app") or "de remédios da família"
-    prompt = _prompt(arquivo).replace("{nome}", nome_leitor).replace("{app}", app)
+    ap = (estado.get("pessoa") or {}).get("apelido") or (estado.get("pessoa") or {}).get("nome", "a pessoa cuidada")
+    prompt = _prompt(arquivo).replace("{nome}", nome_leitor).replace("{app}", app).replace("{apelido}", ap)
     return _texto(prompt, estado, f"passagem-{papel}-{nome_leitor}")
+
+
+# ---------- cadastro do zero, por conversa ----------
+class PessoaCad(BaseModel):
+    nome: str
+    apelido: Optional[str] = None      # com artigo: "a vó", "o Seu José", "a mãe"
+    genero: Literal["f", "m"] = "f"
+    idade: Optional[int] = None
+    condicoes: str = ""
+    acamado: bool = False
+    alergias: Optional[str] = None
+
+
+class CuidadorCad(BaseModel):
+    nome: str
+    papel: Literal["familia", "profissional"]
+    descricao: str                     # "filha", "neto", "cuidadora", "enfermeira"
+    tem_carro: Optional[bool] = None
+    dias: List[Literal["seg", "ter", "qua", "qui", "sex", "sab", "dom"]] = []
+    inicio: Optional[str] = None       # HH:MM
+    fim: Optional[str] = None
+
+
+class EquipeCad(BaseModel):
+    cuidadores: List[CuidadorCad] = []
+
+
+class RemedioCad(BaseModel):
+    nome: str
+    dose: Optional[str] = None
+    horarios: List[str] = []           # ["08:00", "20:00"]
+    instrucao: Optional[str] = None
+
+
+class RemediosCad(BaseModel):
+    usa_app: bool = False
+    nome_app: Optional[str] = None
+    remedios: List[RemedioCad] = []
+
+
+class RotinaCad(BaseModel):
+    intervalo_posicao_min: Optional[int] = None
+    meta_agua_ml: Optional[int] = None
+
+
+ESQUEMAS = {"pessoa": PessoaCad, "equipe": EquipeCad, "remedios": RemediosCad, "rotina": RotinaCad}
+
+
+def extrair_cadastro(etapa: str, texto: str = None, midia: bytes = None, mime: str = None, contexto: str = "") -> dict:
+    """Texto, áudio, foto (receita) ou PDF (laudo) -> dados estruturados da etapa do cadastro."""
+    if modo() == "demo":
+        raise ForaDoRoteiro("O cadastro do zero precisa da IA ao vivo: coloque GEMINI_API_KEY no .env.")
+    from google.genai import types
+    partes = [_prompt(f"cadastro_{etapa}").replace("{contexto}", contexto)]
+    if midia:
+        partes.append(types.Part.from_bytes(data=midia, mime_type=mime))
+    if texto:
+        partes.append(f"Mensagem da pessoa: {texto}")
+    resp = _cliente().models.generate_content(
+        model=GEMINI_MODEL, contents=partes,
+        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=ESQUEMAS[etapa],
+                                           temperature=0.1))
+    return resp.parsed.model_dump() if resp.parsed else ESQUEMAS[etapa].model_validate_json(resp.text).model_dump()
 
 
 def relatorio_medico(hist: dict) -> str:

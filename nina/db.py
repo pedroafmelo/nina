@@ -9,7 +9,10 @@ CREATE TABLE IF NOT EXISTS pessoa (
     meta_agua_ml INTEGER,
     intervalo_posicao_min INTEGER,
     modo_remedio TEXT CHECK (modo_remedio IN ('nina', 'app')),
-    app_remedio TEXT
+    app_remedio TEXT,
+    apelido TEXT,      -- como a família chama: "a vó", "o Seu José"
+    genero TEXT DEFAULT 'f',
+    criado_em TEXT     -- YYYY-MM-DD HH:MM: nada antes disso conta como atrasado
 );
 CREATE TABLE IF NOT EXISTS cuidador (
     id INTEGER PRIMARY KEY,
@@ -72,8 +75,8 @@ CREATE TABLE IF NOT EXISTS compromisso (
 """
 
 
-def conectar():
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+def conectar(path=None):
+    conn = sqlite3.connect(path or DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")   # painel e bot usam o mesmo banco
     return conn

@@ -4,13 +4,21 @@ from datetime import datetime, timedelta
 
 import streamlit as st
 
-from nina import calendario, ia, rotina
+from nina import calendario, contas, ia, rotina
 from nina.config import HORA_INICIAL_DEMO
-from nina.db import conectar
 from nina.relatorio_pdf import gerar_pdf
 
-st.set_page_config(page_title="Nina", page_icon="💛", layout="wide")
-conn = conectar()
+st.set_page_config(page_title="Nina · quem cuida de quem cuida", page_icon="assets/nina-icone.png", layout="wide")
+st.logo("assets/nina-logo.png", icon_image="assets/nina-icone.png", size="large")
+
+opcoes = [("demo", "Demonstração · Dona Maria")] + [(b, f"Família · {n}") for b, n in contas.familias()]
+i_fam = st.sidebar.selectbox("Família", range(len(opcoes)), format_func=lambda i: opcoes[i][1])
+banco = opcoes[i_fam][0]
+if st.session_state.get("banco") != banco:   # trocou de família: limpa a conversa
+    st.session_state.banco, st.session_state.chat = banco, []
+    for k in ("ultimo_relato", "pass_prof", "pass_fam", "relatorio"):
+        st.session_state.pop(k, None)
+conn = contas.conectar_banco(banco)
 
 if "chat" not in st.session_state:
     st.session_state.chat = []   # [(quem, texto)]
@@ -44,10 +52,9 @@ def processar_relato(eu, texto=None, audio=None):
 
 # ---------- barra lateral ----------
 with st.sidebar:
-    st.title("nina")
-    st.caption("quem cuida de quem cuida")
+    st.caption("quem cuida de quem cuida 💛")
     nomes = [f"{c['nome']} ({c['descricao']})" for c in cuidadores]
-    idx = st.selectbox("Você é", range(len(cuidadores)), format_func=lambda i: nomes[i], index=1)
+    idx = st.selectbox("Você é", range(len(cuidadores)), format_func=lambda i: nomes[i], index=min(1, len(cuidadores) - 1))
     eu = cuidadores[idx]
     st.divider()
     real = rotina.modo_relogio(conn) == "real"
@@ -92,10 +99,11 @@ with aba_turno:
                 st.markdown(txt)
         audio = st.audio_input("Conte como foi (grave um áudio)")
         texto = st.chat_input("…ou escreva aqui")
-        st.caption("Relatos do roteiro (funcionam com ou sem chave):")
-        for r in ia.demo()["relatos"]:
-            if st.button(r["rotulo"], key=f"rot-{r['id']}"):
-                texto = r["texto"]
+        if banco == "demo":
+            st.caption("Relatos do roteiro (funcionam com ou sem chave):")
+            for r in ia.demo()["relatos"]:
+                if st.button(r["rotulo"], key=f"rot-{r['id']}"):
+                    texto = r["texto"]
         # st.audio_input mantém o mesmo áudio entre reruns: só processa áudio novo
         dados_audio = None
         if audio is not None:
@@ -114,8 +122,8 @@ with aba_turno:
     with dir_:
         st.subheader("Painel do dia")
         pos = rotina.estado_posicao(conn, agora)
-        cor = {"ok": "🟢", "agora": "🟡", "atrasada": "🔴", "pendente": "🟡"}[pos["status"]]
-        st.markdown(f"### {cor} Posição\nÚltima: **{rotina.rotulo(pos['ultima'])}** às {pos.get('ultima_hora', '—')}  \n"
+        cor = {"ok": "🟢", "agora": "🟡", "atrasada": "🔴", "pendente": "🟡", "desligado": "⚪"}[pos["status"]]
+        if pos["status"] != "desligado": st.markdown(f"### {cor} Posição\nÚltima: **{rotina.rotulo(pos['ultima'])}** às {pos.get('ultima_hora', '—')}  \n"
                     f"Próxima: **{rotina.rotulo(pos['proxima'])}** às **{pos['quando'].strftime('%H:%M')}**"
                     + (f" · atrasada {pos['atraso_min']} min" if pos["status"] == "atrasada" else ""))
         agua = rotina.estado_agua(conn, agora)
@@ -141,8 +149,8 @@ with aba_passagem:
     st.subheader(f"{agora.strftime('%d/%m · %H:%M')} · os mesmos fatos, cada um do seu jeito")
     estado = rotina.resumo_estado(conn, agora)
     estado["remedios"]["app"] = pessoa["app_remedio"]
-    prof = next(c for c in cuidadores if c["papel"] == "profissional")
-    fam = next(c for c in cuidadores if c["papel"] == "familia")
+    prof = next((c for c in cuidadores if c["papel"] == "profissional"), cuidadores[0])
+    fam = next((c for c in cuidadores if c["papel"] == "familia"), cuidadores[-1])
     if st.button("Gerar passagem de turno", type="primary"):
         with st.spinner("Escrevendo…"):
             try:
@@ -152,10 +160,10 @@ with aba_passagem:
                 st.error(f"Erro na IA: {e}")
     a, b = st.columns(2, gap="large")
     with a:
-        st.markdown(f"#### Para a {prof['nome']} · cuidadora profissional")
+        st.markdown(f"#### Para {prof['nome']} · {prof['descricao']}")
         st.info(st.session_state.get("pass_prof", "—"))
     with b:
-        st.markdown(f"#### Para o {fam['nome']} · neto")
+        st.markdown(f"#### Para {fam['nome']} · {fam['descricao']}")
         st.success(st.session_state.get("pass_fam", "—"))
 
 # ---------- aba agenda: consultas, escala e conexão com calendário ----------
