@@ -103,7 +103,7 @@ def criar_convite(banco, cuidador_id):
 
 def usar_convite(codigo, chat_id, nome_telegram=None):
     r = _c.execute("SELECT * FROM convite WHERE codigo=?", (codigo,)).fetchone()
-    if not r:
+    if not r or (r["usado_por"] and r["usado_por"] != chat_id):   # vale uma vez: link encaminhado não entra
         return None
     _c.execute("UPDATE convite SET usado_por=? WHERE codigo=?", (chat_id, codigo)); _c.commit()
     vincular(chat_id, r["banco"], r["cuidador_id"], nome_telegram)

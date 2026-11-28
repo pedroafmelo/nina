@@ -323,6 +323,17 @@ AJUDA = ("Como falar comigo:\n"
 
 
 # ---------- conversa livre: respostas fixas (proteções) ----------
+def dose_repetida_para_quem_deu(remedio: str, hora: str, quem: str, avisou: bool) -> str:
+    return (f"⚠️ Atenção: {remedio.capitalize()} já tinha sido registrada hoje às {hora} ({quem}). "
+            "Anotei de novo, mas pode ser dose dupla. Não dê mais nenhuma dose por conta própria e "
+            "ligue para o médico ou para a farmácia para saber o que fazer." + (" Já avisei a família." if avisou else ""))
+
+
+def dose_repetida_para_principal(quem_deu: str, remedio: str, agora: str, hora: str, quem_antes: str) -> str:
+    return (f"⚠️ Possível dose dupla: {quem_deu} registrou {remedio.capitalize()} às {agora}, "
+            f"e já tinha registro às {hora} ({quem_antes}). Vale confirmar com quem está cuidando agora.")
+
+
 EMERGENCIA = ("🚨 Se for urgente, ligue agora para o 192 (SAMU).\n"
               "Fique com a pessoa, não dê comida nem remédio por conta própria. Já avisei a família.")
 SOBRE_DOSE = ("Sobre remédio e dose, quem decide é o médico 💛 "

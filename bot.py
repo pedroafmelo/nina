@@ -20,6 +20,13 @@ TECLADO = ReplyKeyboardMarkup([[B["cheguei"], B["saindo"]], [B["como"], B["agend
 ACAO_POR_BOTAO = {v: k for k, v in B.items()}
 
 
+def bloqueio_cadastro(est, texto):
+    """No meio do cadastro, os botões do teclado não viram dado do cadastro."""
+    if est and texto in ACAO_POR_BOTAO:
+        return "Estamos no meio do cadastro 🙂 Me responde a última pergunta, ou toque em 🔄 Trocar para sair."
+    return None
+
+
 # ---------- quem é quem ----------
 def sessao(chat_id):
     v = contas.vinculo(chat_id)
@@ -173,6 +180,11 @@ async def botoes_cadastro(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     await q.edit_message_reply_markup(None)
     if not est:
         return
+    if q.data == "cad:sair":
+        contas.encerrar_cadastro(chat)
+        return await ctx.bot.send_message(chat, "Cadastro cancelado. O que você quer fazer? 🙂", reply_markup=menu_inicial())
+    if q.data == "cad:seguir":
+        return await ctx.bot.send_message(chat, "Combinado, seguimos de onde paramos 🙂")
     etapa, dados = est["etapa"].replace("_confirmar", ""), est["dados"]
     if q.data == "cad:corrigir":
         contas.salvar_cadastro(chat, etapa, dados)
@@ -213,6 +225,9 @@ async def falar(update: Update, ctx, texto=None, audio=None, mime=None):
     chat = update.effective_chat.id
     est = contas.cadastro(chat)
     if est:
+        aviso = bloqueio_cadastro(est, texto)
+        if aviso:
+            return await update.effective_message.reply_text(aviso)
         return await cadastro_entrada(update, ctx, est, texto=texto, midia=audio, mime=mime)
     s = sessao(chat)
     if not s:
@@ -227,7 +242,11 @@ async def falar(update: Update, ctx, texto=None, audio=None, mime=None):
 async def texto(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     t = update.message.text.strip()
     if t == B_TROCAR:
-        contas.encerrar_cadastro(update.effective_chat.id)
+        if contas.cadastro(update.effective_chat.id):   # não joga fora o cadastro sem perguntar
+            return await update.message.reply_text(
+                "Você está no meio do cadastro. Quer sair e perder o que já foi preenchido?",
+                reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton("Sair do cadastro", callback_data="cad:sair"),
+                                                    InlineKeyboardButton("Continuar", callback_data="cad:seguir")]]))
         return await update.message.reply_text("O que você quer fazer? 🙂", reply_markup=menu_inicial())
     await falar(update, ctx, texto=t)
 

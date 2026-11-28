@@ -33,6 +33,8 @@ ROTACAO_POSICOES = ["costas", "direito", "esquerdo"]
 TOLERANCIA_ATRASO_MIN = 15    # passou disso, a tarefa fica atrasada
 ESCALONAR_APOS_MIN = 30       # passou disso sem resposta, avisa a cuidadora principal
 
-# Palavras que sempre disparam alerta urgente, mesmo que a IA não marque
-PALAVRAS_URGENTES = ["caiu", "queda", "falta de ar", "dor no peito", "febre", "desmaio",
-                     "desmaiou", "não acorda", "nao acorda", "sangue", "convuls", "engasg"]
+# Sinais graves que sempre disparam alerta urgente, mesmo que a IA não marque (expressões regulares).
+# Não disparam quando vêm negados ("não teve febre") nem em expressões comuns ("caiu no sono", "exame de sangue").
+PALAVRAS_URGENTES = [r"\bca[ií]u\b", r"\bqueda\b", r"\btombo\b", "falta de ar", "dor no peito", r"\bfebre",
+                     "desmai", r"n[aã]o acorda", "sangu", "sangr", "convuls", "engasg"]
+EXPRESSOES_COMUNS = [r"ca[ií]u no sono", r"(exames?|coleta|colh\w*|tir\w*)\s+(de\s+)?sangue"]

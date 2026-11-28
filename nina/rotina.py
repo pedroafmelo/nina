@@ -1,8 +1,9 @@
 """REGRAS FIXAS (sem IA): estado do dia, próxima posição, atrasos, escalonamento e agenda.
 Tudo que é crítico mora aqui. A IA só extrai dados do relato e escreve textos."""
+import re
 from datetime import datetime, timedelta
 
-from .config import (ESCALONAR_APOS_MIN, FUSO, PALAVRAS_URGENTES, ROTACAO_POSICOES,
+from .config import (ESCALONAR_APOS_MIN, EXPRESSOES_COMUNS, FUSO, PALAVRAS_URGENTES, ROTACAO_POSICOES,
                      TOLERANCIA_ATRASO_MIN)
 
 FMT = "%Y-%m-%d %H:%M"
@@ -211,9 +212,58 @@ def alertas_agenda(conn, agora, dias=7):
 
 
 # ---------- salvar o relato extraído pela IA ----------
+_URGENTE = re.compile("|".join(PALAVRAS_URGENTES))
+_COMUM = re.compile("|".join(EXPRESSOES_COMUNS))
+_NEGACAO = re.compile(r"\b(n[aã]o(?!\s+sei)|sem|nem|nenhum\w*)\b")   # "não sei se é febre" continua urgente
+_CLAUSULA = re.compile(r"[,.;!?]|\be\b|\bmas\b|\bporém\b")
+_COISA = re.compile(r"\b(o|a|os|as|um|uma)\s+(\w+)\s*$")               # "a colher caiu"
+_GENTE = {"vó", "vo", "avó", "avo", "vô", "vovó", "vovô", "mãe", "mae", "pai", "paciente", "senhora", "senhor",
+          "idosa", "idoso", "dona", "seu"}
+
+
 def nivel_por_palavra(texto):
-    t = texto.lower()
-    return "urgente" if any(p in t for p in PALAVRAS_URGENTES) else None
+    """Regra fixa: sinal grave vira urgente, a não ser que venha negado na mesma frase ou seja algo que caiu (não alguém)."""
+    t = _COMUM.sub(" ", (texto or "").lower())
+    for m in _URGENTE.finditer(t):
+        antes = _CLAUSULA.split(t[:m.start()])[-1]
+        if _NEGACAO.search(antes):
+            continue
+        coisa = _COISA.search(antes)
+        if m.group().startswith("ca") and coisa and coisa.group(2) not in _GENTE:
+            continue
+        return "urgente"
+    return None
+
+
+_LIGACAO = {"o", "a", "os", "as", "um", "uma", "da", "do", "de", "das", "dos", "remédio", "remedio", "comprimido"}
+
+
+def _base(nome):
+    """Nome-chave do remédio: "Metformina 850mg" -> "metformina"; "o da pressão" -> "pressão"."""
+    palavras = [w for w in (nome or "").lower().split() if w not in _LIGACAO]
+    return palavras[0] if palavras else ""
+
+
+def dose_anterior(conn, nome, agora):
+    """Regra fixa de dose dupla: o mesmo remédio já registrado antes da próxima dose prevista.
+    A janela é 3/4 do menor intervalo entre as doses cadastradas (1x ao dia: 18h; sem cadastro: 4h)."""
+    base = _base(nome)
+    if not base:
+        return None
+    horas = next((r["horarios"].split(",") for r in conn.execute("SELECT nome, horarios FROM remedio")
+                  if _base(r["nome"]) == base), [])
+    mins = sorted(int(h.strip()[:2]) * 60 + int(h.strip()[3:5]) for h in horas if h.strip())
+    if len(mins) > 1:
+        janela = 0.75 * min([b - a for a, b in zip(mins, mins[1:])] + [mins[0] + 1440 - mins[-1]])
+    else:
+        janela = 18 * 60 if mins else 4 * 60
+    desde = (agora - timedelta(minutes=janela)).strftime(FMT)
+    for r in conn.execute("""SELECT r.ts, r.valor, c.nome AS quem FROM registro r JOIN cuidador c ON c.id=r.cuidador_id
+                             WHERE r.tipo='remedio' AND r.ts>=? AND r.ts<=? ORDER BY r.ts DESC""",
+                          (desde, agora.strftime(FMT))):
+        if _base(r["valor"]) == base:
+            return dict(r)
+    return None
 
 
 def salvar_relato(conn, relato: dict, cuidador_id: int, agora: datetime, origem="audio", texto_original=""):
@@ -234,7 +284,8 @@ def salvar_relato(conn, relato: dict, cuidador_id: int, agora: datetime, origem=
     if relato.get("refeicao"):
         ins("refeicao", relato["refeicao"], relato.get("refeicao_qual") or "")
     for nome in relato.get("remedios_dados") or []:
-        ins("remedio", nome)
+        antes = dose_anterior(conn, nome, agora)
+        ins("remedio", nome, f"repetida|{antes['ts'][-5:]}|{antes['quem']}" if antes else "")
     for o in relato.get("observacoes") or []:
         nivel = nivel_por_palavra(o["texto"]) or o.get("nivel", "rotina")   # palavra-chave OU IA
         ins("observacao", o["texto"], nivel)
@@ -250,12 +301,22 @@ def ultimo_registro(conn, agora):
     return {"hora": r["ts"][-5:], "dia": r["ts"][:10], "autor": r["autor"], "tipo": r["tipo"], "valor": r["valor"]} if r else None
 
 
+def _presenca_vale(conn, cuidador_id, entrada, agora):
+    """Check-in vale até 1h depois do fim do turno em que a pessoa entrou (sem turno: 4h). Quem esquece o check-out não fica preso."""
+    t = conn.execute("SELECT fim FROM turno WHERE cuidador_id=? AND dia=? AND inicio<=? AND fim>? LIMIT 1",
+                     (cuidador_id, entrada.date().isoformat(), (entrada + timedelta(minutes=30)).strftime("%H:%M"),
+                      entrada.strftime("%H:%M"))).fetchone()
+    fim = datetime.combine(entrada.date(), datetime.strptime(t["fim"], "%H:%M").time()) if t else entrada + timedelta(hours=4)
+    return agora <= fim + timedelta(hours=1)
+
+
 def com_ela_agora(conn, agora):
-    """Quem está cuidando agora: quem fez check-in, senão quem está na escala."""
-    pres = [dict(r) for r in conn.execute("""SELECT c.* FROM presenca p JOIN cuidador c ON c.id=p.cuidador_id
-                                            WHERE p.saida IS NULL ORDER BY p.entrada DESC""")]
-    if pres:
-        return pres[0]
+    """Quem está cuidando agora: quem fez check-in (e ainda está no horário), senão quem está na escala."""
+    for r in conn.execute("""SELECT c.*, p.entrada AS _entrada FROM presenca p JOIN cuidador c ON c.id=p.cuidador_id
+                             WHERE p.saida IS NULL ORDER BY p.entrada DESC"""):
+        c = dict(r)
+        if _presenca_vale(conn, c["id"], _dt(c.pop("_entrada")), agora):
+            return c
     return no_turno(conn, agora)
 
 

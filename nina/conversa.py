@@ -84,6 +84,7 @@ def _entrada(conn, eu, texto=None, audio=None, mime="audio/ogg"):
         if urgente:
             out.append(envio(eu["id"], mensagens.EMERGENCIA, eu=True))
         out.append(envio(eu["id"], mensagens.relato_registrado(eu, feitos, conn, agora), eu=True))
+        out += _avisos_dose(conn, eu, feitos, agora)
         princ = rotina.principal(conn)
         for tipo, valor, nivel in feitos:
             if tipo == "observacao" and nivel == "urgente" and princ["id"] != eu["id"]:
@@ -96,6 +97,22 @@ def _entrada(conn, eu, texto=None, audio=None, mime="audio/ogg"):
     out = [envio(eu["id"], proteger(r["resposta"]), eu=True)]
     if r["tipo"] == "pergunta":   # se alguém está com ela agora, oferece perguntar
         out[0]["botoes"] = _botao_perguntar(conn, eu, agora)
+    return out
+
+
+def _avisos_dose(conn, eu, feitos, agora):
+    """Regra fixa de dose dupla (rotina.dose_anterior): avisa quem deu e a coordenadora."""
+    out = []
+    princ = rotina.principal(conn)
+    for tipo, valor, detalhe in feitos:
+        if tipo != "remedio" or not str(detalhe).startswith("repetida|"):
+            continue
+        _, hora, quem = detalhe.split("|", 2)
+        avisa = princ["id"] != eu["id"]
+        out.append(envio(eu["id"], mensagens.dose_repetida_para_quem_deu(valor, hora, quem, avisa), eu=True))
+        if avisa:
+            out.append(envio(princ["id"], mensagens.dose_repetida_para_principal(eu["nome"], valor, agora.strftime("%H:%M"),
+                                                                                  hora, quem)))
     return out
 
 
@@ -138,8 +155,9 @@ def acao(conn, eu, a: str):
         if a == "fim":
             return _finalizar(conn, eu, agora)
         if partes[0] == "rem":
-            rotina.salvar_relato(conn, {"remedios_dados": [partes[1]]}, eu["id"], agora, origem="texto")
-            return [envio(eu["id"], f"Anotado: {partes[1]} das {partes[2]} dado ✅", eu=True)]
+            feitos = rotina.salvar_relato(conn, {"remedios_dados": [partes[1]]}, eu["id"], agora, origem="texto")
+            return ([envio(eu["id"], f"Anotado: {partes[1]} das {':'.join(partes[2:])} dado ✅", eu=True)]
+                    + _avisos_dose(conn, eu, feitos, agora))
         if partes[0] == "pos":
             rotina.salvar_relato(conn, {"posicao": partes[1]}, eu["id"], agora, origem="texto")
             return [envio(eu["id"], f"Anotado: posição {rotina.rotulo(partes[1])} ✅", eu=True)]
