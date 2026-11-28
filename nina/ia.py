@@ -1,0 +1,116 @@
+"""Tudo que usa IA (Gemini). A IA extrai dados e escreve textos; ela NÃO decide regra nenhuma."""
+import hashlib
+import json
+import sys
+from typing import List, Literal, Optional
+
+from pydantic import BaseModel
+
+from .config import CACHE_DIR, GEMINI_API_KEY, GEMINI_MODEL, PROMPTS_DIR
+
+
+class Observacao(BaseModel):
+    texto: str
+    nivel: Literal["rotina", "atencao", "urgente"]
+
+
+class Relato(BaseModel):
+    posicao: Optional[Literal["costas", "direito", "esquerdo"]] = None
+    posicao_hora: Optional[str] = None          # "HH:MM" se a pessoa disse o horário
+    agua_ml: Optional[int] = None
+    refeicao: Optional[Literal["tudo", "metade", "pouco", "recusou"]] = None
+    refeicao_qual: Optional[str] = None         # "almoço", "lanche"...
+    remedios_dados: List[str] = []
+    observacoes: List[Observacao] = []
+
+
+def _prompt(nome):
+    return (PROMPTS_DIR / f"{nome}.md").read_text(encoding="utf-8")
+
+
+def _cache_key(*partes):
+    h = hashlib.sha256()
+    for p in partes:
+        h.update(p if isinstance(p, bytes) else str(p).encode())
+    return h.hexdigest()[:20]
+
+
+def _cache_get(key):
+    f = CACHE_DIR / f"{key}.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+
+
+def _cache_put(key, valor):
+    CACHE_DIR.mkdir(exist_ok=True)
+    (CACHE_DIR / f"{key}.json").write_text(json.dumps(valor, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+_client = None
+
+
+def _cliente():
+    global _client
+    if _client is None:
+        if not GEMINI_API_KEY:
+            raise RuntimeError("Defina GEMINI_API_KEY no arquivo .env")
+        from google import genai
+        _client = genai.Client(api_key=GEMINI_API_KEY)
+    return _client
+
+
+def relato_para_json(texto: str = None, audio: bytes = None, mime: str = "audio/wav", contexto: str = "") -> dict:
+    """Áudio ou texto livre do cuidador -> Relato estruturado."""
+    from google.genai import types
+    key = _cache_key("relato", GEMINI_MODEL, texto or "", audio or b"", contexto)
+    if (c := _cache_get(key)) is not None:
+        return c
+    partes = [_prompt("relato").replace("{contexto}", contexto)]
+    if audio:
+        partes.append(types.Part.from_bytes(data=audio, mime_type=mime))
+    if texto:
+        partes.append(f"Relato do cuidador: {texto}")
+    resp = _cliente().models.generate_content(
+        model=GEMINI_MODEL, contents=partes,
+        config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=Relato,
+                                           temperature=0.1))
+    out = resp.parsed.model_dump() if resp.parsed else Relato.model_validate_json(resp.text).model_dump()
+    _cache_put(key, out)
+    return out
+
+
+def _texto(prompt: str, dados: dict, key_prefix: str) -> str:
+    from google.genai import types
+    payload = json.dumps(dados, ensure_ascii=False, default=str)
+    key = _cache_key(key_prefix, GEMINI_MODEL, prompt, payload)
+    if (c := _cache_get(key)) is not None:
+        return c
+    resp = _cliente().models.generate_content(
+        model=GEMINI_MODEL, contents=[prompt, "DADOS (JSON):\n" + payload],
+        config=types.GenerateContentConfig(temperature=0.4))
+    out = resp.text.strip()
+    _cache_put(key, out)
+    return out
+
+
+def passagem(estado: dict, papel: str, nome_leitor: str) -> str:
+    """papel: profissional | familia | principal"""
+    arquivo = {"profissional": "passagem_profissional", "familia": "passagem_familia",
+               "principal": "passagem_familia"}[papel]
+    app = (estado.get("remedios") or {}).get("app") or "de remédios da família"
+    prompt = _prompt(arquivo).replace("{nome}", nome_leitor).replace("{app}", app)
+    return _texto(prompt, estado, f"passagem-{papel}-{nome_leitor}")
+
+
+def relatorio_medico(hist: dict) -> str:
+    return _texto(_prompt("relatorio"), hist, "relatorio")
+
+
+if __name__ == "__main__":
+    # make teste-ia  ->  testa texto. Para áudio: python -m nina.ia caminho/arquivo.wav
+    arg = sys.argv[1] if len(sys.argv) > 1 else "virei ela pro lado direito, bebeu 300 de água"
+    if arg.lower().endswith((".wav", ".mp3", ".m4a", ".ogg", ".webm")):
+        mime = {"wav": "audio/wav", "mp3": "audio/mp3", "m4a": "audio/mp4", "ogg": "audio/ogg",
+                "webm": "audio/webm"}[arg.rsplit(".", 1)[1].lower()]
+        print(json.dumps(relato_para_json(audio=open(arg, "rb").read(), mime=mime), ensure_ascii=False, indent=2))
+    else:
+        print(json.dumps(relato_para_json(texto=arg), ensure_ascii=False, indent=2))

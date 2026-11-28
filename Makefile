@@ -1,0 +1,19 @@
+PY ?= .venv/bin/python
+
+.PHONY: setup seed demo teste-ia
+
+setup:
+	python3 -m venv .venv
+	.venv/bin/pip install -q -r requirements.txt
+	@test -f .env || cp .env.example .env
+	@echo "Coloque sua GEMINI_API_KEY no arquivo .env"
+
+seed:
+	$(PY) -m nina.seed
+
+demo: seed
+	.venv/bin/streamlit run app.py
+
+# Teste rápido do Gemini: texto (ou áudio) -> JSON do relato
+teste-ia:
+	$(PY) -m nina.ia "virei ela pro lado direito ao meio-dia, bebeu uns 600 de água, almoçou metade e dei a metformina no almoço. A pele embaixo das costas tá meio vermelha"

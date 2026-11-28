@@ -1,0 +1,225 @@
+"""REGRAS FIXAS (sem IA): estado do dia, próxima posição, atrasos, escalonamento e agenda.
+Tudo que é crítico mora aqui. A IA só extrai dados do relato e escreve textos."""
+from datetime import datetime, timedelta
+
+from .config import (ESCALONAR_APOS_MIN, PALAVRAS_URGENTES, ROTACAO_POSICOES,
+                     TOLERANCIA_ATRASO_MIN)
+
+FMT = "%Y-%m-%d %H:%M"
+
+
+def _dt(s):
+    return datetime.strptime(s, FMT)
+
+
+def pessoa(conn):
+    return dict(conn.execute("SELECT * FROM pessoa WHERE id=1").fetchone())
+
+
+def cuidadores(conn):
+    return [dict(r) for r in conn.execute("SELECT * FROM cuidador ORDER BY id")]
+
+
+def cuidador(conn, cid):
+    return dict(conn.execute("SELECT * FROM cuidador WHERE id=?", (cid,)).fetchone())
+
+
+def principal(conn):
+    return dict(conn.execute("SELECT * FROM cuidador WHERE papel='principal' LIMIT 1").fetchone())
+
+
+def no_turno(conn, agora: datetime):
+    r = conn.execute("""SELECT c.* FROM turno t JOIN cuidador c ON c.id=t.cuidador_id
+                        WHERE t.dia=? AND t.inicio<=? AND t.fim>? LIMIT 1""",
+                     (agora.date().isoformat(), agora.strftime("%H:%M"), agora.strftime("%H:%M"))).fetchone()
+    return dict(r) if r else None
+
+
+def registros_do_dia(conn, agora: datetime, tipo=None):
+    q = "SELECT r.*, c.nome AS autor FROM registro r LEFT JOIN cuidador c ON c.id=r.cuidador_id WHERE ts LIKE ? AND ts<=?"
+    args = [agora.date().isoformat() + "%", agora.strftime(FMT)]
+    if tipo:
+        q += " AND tipo=?"; args.append(tipo)
+    return [dict(r) for r in conn.execute(q + " ORDER BY ts", args)]
+
+
+# ---------- posição ----------
+ROTULO = {"costas": "de costas", "direito": "lado direito", "esquerdo": "lado esquerdo"}
+
+
+def rotulo(pos):
+    return ROTULO.get(pos, pos or "—")
+
+
+def proxima_posicao(atual):
+    i = ROTACAO_POSICOES.index(atual) if atual in ROTACAO_POSICOES else -1
+    return ROTACAO_POSICOES[(i + 1) % len(ROTACAO_POSICOES)]
+
+
+def estado_posicao(conn, agora):
+    p = pessoa(conn)
+    ult = conn.execute("SELECT * FROM registro WHERE tipo='posicao' AND ts<=? ORDER BY ts DESC LIMIT 1",
+                       (agora.strftime(FMT),)).fetchone()
+    if not ult:
+        return {"ultima": None, "proxima": "costas", "quando": agora, "status": "pendente", "atraso_min": 0}
+    quando = _dt(ult["ts"]) + timedelta(minutes=p["intervalo_posicao_min"])
+    atraso = int((agora - quando).total_seconds() // 60)
+    status = "atrasada" if atraso > TOLERANCIA_ATRASO_MIN else ("agora" if atraso >= 0 else "ok")
+    return {"ultima": ult["valor"], "ultima_hora": ult["ts"][-5:], "proxima": proxima_posicao(ult["valor"]),
+            "quando": quando, "status": status, "atraso_min": max(0, atraso)}
+
+
+# ---------- água / refeições / remédios ----------
+def estado_agua(conn, agora):
+    meta = pessoa(conn)["meta_agua_ml"]
+    total = sum(int(r["valor"]) for r in registros_do_dia(conn, agora, "agua"))
+    # meta proporcional ao horário (6h–22h)
+    frac = min(1.0, max(0.0, (agora.hour + agora.minute / 60 - 6) / 16))
+    esperado = int(meta * frac)
+    return {"total": total, "meta": meta, "esperado_agora": esperado, "abaixo": total < esperado * 0.75}
+
+
+def estado_remedios(conn, agora):
+    p = pessoa(conn)
+    if p["modo_remedio"] == "app":
+        dados = registros_do_dia(conn, agora, "remedio")
+        return {"modo": "app", "app": p["app_remedio"], "confirmados": dados, "itens": []}
+    dados = registros_do_dia(conn, agora, "remedio")
+    itens = []
+    for r in conn.execute("SELECT * FROM remedio WHERE confirmado=1"):
+        for h in r["horarios"].split(","):
+            alvo = datetime.combine(agora.date(), datetime.strptime(h, "%H:%M").time())
+            dado = any(d["valor"].lower() == r["nome"].lower() and abs((_dt(d["ts"]) - alvo).total_seconds()) < 3 * 3600
+                       for d in dados)
+            if dado: st = "dado"
+            elif agora < alvo: st = "pendente"
+            elif (agora - alvo).total_seconds() / 60 > TOLERANCIA_ATRASO_MIN: st = "atrasado"
+            else: st = "agora"
+            itens.append({"nome": r["nome"], "dose": r["dose"], "hora": h, "instrucao": r["instrucao"], "status": st})
+    itens.sort(key=lambda x: x["hora"])
+    return {"modo": "nina", "itens": itens}
+
+
+def observacoes_recentes(conn, agora, dias=2):
+    desde = (agora - timedelta(days=dias)).strftime(FMT)
+    return [dict(r) for r in conn.execute(
+        "SELECT * FROM registro WHERE tipo='observacao' AND ts>=? AND ts<=? ORDER BY ts", (desde, agora.strftime(FMT)))]
+
+
+# ---------- avisos e escalonamento ----------
+def avisos(conn, agora):
+    out = []
+    pos = estado_posicao(conn, agora)
+    resp = no_turno(conn, agora)
+    princ = principal(conn)
+    if pos["status"] == "atrasada":
+        out.append({"nivel": "atencao", "para": resp["nome"] if resp else princ["nome"],
+                    "texto": f"Mudança de posição atrasada {pos['atraso_min']} min (virar para: {rotulo(pos['proxima'])})."})
+        if pos["atraso_min"] >= ESCALONAR_APOS_MIN:
+            quem = resp["nome"] if resp else "ninguém no turno"
+            out.append({"nivel": "urgente", "para": princ["nome"],
+                        "texto": f"Sem confirmação de {quem}: mudança de posição atrasada {pos['atraso_min']} min."})
+    for r in estado_remedios(conn, agora)["itens"]:
+        if r["status"] == "atrasado":
+            out.append({"nivel": "urgente", "para": princ["nome"],
+                        "texto": f"{r['nome']} das {r['hora']} não foi confirmado."})
+    agua = estado_agua(conn, agora)
+    if agua["abaixo"]:
+        out.append({"nivel": "atencao", "para": resp["nome"] if resp else princ["nome"],
+                    "texto": f"Água abaixo do esperado: {agua['total']} ml de {agua['esperado_agora']} ml até agora."})
+    for o in observacoes_recentes(conn, agora, dias=1):
+        if o["detalhe"] == "urgente":
+            out.append({"nivel": "urgente", "para": princ["nome"], "texto": o["valor"]})
+    out += alertas_agenda(conn, agora)
+    return out
+
+
+def alertas_agenda(conn, agora, dias=7):
+    out = []
+    ate = (agora + timedelta(days=dias)).date().isoformat()
+    for comp in conn.execute("SELECT * FROM compromisso WHERE dia>=? AND dia<=?", (agora.date().isoformat(), ate)):
+        if comp["responsavel_id"]:
+            continue
+        quando = datetime.strptime(f"{comp['dia']} {comp['hora']}", FMT)
+        escalado = no_turno(conn, quando)
+        if comp["precisa_carro"] and (not escalado or not escalado["tem_carro"]):
+            livres = [c for c in cuidadores(conn) if c["tem_carro"] and c["pode_acompanhar"]
+                      and (not escalado or c["id"] != escalado["id"])]
+            livres.sort(key=lambda c: c["papel"] == "principal")   # quem coordena é o último recurso
+            sug = livres[0]["nome"] if livres else None
+            dia_fmt = quando.strftime("%d/%m")
+            texto = (f"Dia {dia_fmt}, {comp['hora']}: {comp['tipo']}. "
+                     f"Quem está escalado ({escalado['nome'] if escalado else 'ninguém'}) não tem carro.")
+            if sug:
+                texto += f" {sug} tem carro e pode acompanhar. Pergunto?"
+            out.append({"nivel": "atencao", "para": principal(conn)["nome"], "texto": texto,
+                        "compromisso_id": comp["id"], "sugestao": sug})
+    return out
+
+
+# ---------- salvar o relato extraído pela IA ----------
+def nivel_por_palavra(texto):
+    t = texto.lower()
+    return "urgente" if any(p in t for p in PALAVRAS_URGENTES) else None
+
+
+def salvar_relato(conn, relato: dict, cuidador_id: int, agora: datetime, origem="audio", texto_original=""):
+    """relato = saída da IA (ver ia.Relato). Retorna a lista do que foi registrado."""
+    ts = agora.strftime(FMT)
+    feitos = []
+
+    def ins(tipo, valor, detalhe="", hora=None):
+        t = f"{agora.date().isoformat()} {hora}" if hora else ts
+        conn.execute("INSERT INTO registro (ts, cuidador_id, tipo, valor, detalhe, origem) VALUES (?,?,?,?,?,?)",
+                     (t, cuidador_id, tipo, str(valor), detalhe, origem))
+        feitos.append((tipo, valor, detalhe))
+
+    if relato.get("posicao"):
+        ins("posicao", relato["posicao"], hora=relato.get("posicao_hora"))
+    if relato.get("agua_ml"):
+        ins("agua", int(relato["agua_ml"]))
+    if relato.get("refeicao"):
+        ins("refeicao", relato["refeicao"], relato.get("refeicao_qual") or "")
+    for nome in relato.get("remedios_dados") or []:
+        ins("remedio", nome)
+    for o in relato.get("observacoes") or []:
+        nivel = nivel_por_palavra(o["texto"]) or o.get("nivel", "rotina")   # palavra-chave OU IA
+        ins("observacao", o["texto"], nivel)
+    if texto_original and nivel_por_palavra(texto_original) and not any(f[2] == "urgente" for f in feitos):
+        ins("observacao", texto_original, "urgente")
+    conn.commit()
+    return feitos
+
+
+def resumo_estado(conn, agora):
+    """Dicionário com tudo que a IA precisa para escrever a passagem de turno."""
+    return {
+        "pessoa": pessoa(conn),
+        "agora": agora.strftime("%d/%m %H:%M"),
+        "no_turno": no_turno(conn, agora),
+        "posicao": {**estado_posicao(conn, agora), "quando": estado_posicao(conn, agora)["quando"].strftime("%H:%M")},
+        "agua": estado_agua(conn, agora),
+        "refeicoes": [{"hora": r["ts"][-5:], "valor": r["valor"], "qual": r["detalhe"]}
+                      for r in registros_do_dia(conn, agora, "refeicao")],
+        "remedios": estado_remedios(conn, agora),
+        "observacoes": [{"hora": o["ts"][5:], "texto": o["valor"], "nivel": o["detalhe"]}
+                        for o in observacoes_recentes(conn, agora)],
+        "avisos": avisos(conn, agora),
+    }
+
+
+def historico(conn, agora, dias=7):
+    """Agregado por dia para o relatório médico."""
+    out = []
+    for k in range(dias, -1, -1):
+        d = (agora - timedelta(days=k)).date().isoformat()
+        rows = [dict(r) for r in conn.execute("SELECT * FROM registro WHERE ts LIKE ?", (d + "%",))]
+        out.append({
+            "dia": d,
+            "agua_ml": sum(int(r["valor"]) for r in rows if r["tipo"] == "agua"),
+            "refeicoes": [r["valor"] for r in rows if r["tipo"] == "refeicao"],
+            "remedios_dados": len([r for r in rows if r["tipo"] == "remedio"]),
+            "mudancas_posicao": len([r for r in rows if r["tipo"] == "posicao"]),
+            "observacoes": [r["valor"] for r in rows if r["tipo"] == "observacao"],
+        })
+    return {"pessoa": pessoa(conn), "dias": out}
