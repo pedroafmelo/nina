@@ -87,3 +87,24 @@ Mostrar **dois celulares lado a lado**: à esquerda o da Cláudia, à direita o 
 - A idosa aparece só pelo nome e por um detalhe de afeto (música), nunca pelo corpo.
 - Paleta e logo de `video/marca/` (coral e verde-azulado, fonte Nunito).
 - Fechar com sentimento, não com funcionalidade.
+
+---
+
+## Versão 3: estilo Apple, 40–45s (roteiro para aprovação, ainda NÃO gerado)
+**Referência:** anúncio "The new Mac mini with M6" (Apple): cortes rápidos no ritmo da música, tipografia grande em movimento, fundo limpo, o produto como herói.
+**Ideia:** quem fala não é um narrador, são **as pessoas**. A Cláudia desabafa num áudio de verdade, e a Nina responde em áudio e em texto.
+**Vozes:** **Cláudia** (voz feminina adulta, cansada e humana) e **Nina** (voz calma e acolhedora). O texto na tela segue as falas.
+**Música:** fundo suave que cresce no meio e para seca antes do logo.
+
+| Tempo | Tela | Som |
+|---|---|---|
+| **0–3s** | Fundo preto. Letras grandes, uma de cada vez: **"Quem cuida…"** → **"…também precisa de cuidado."** | música entra baixinho |
+| **3–9s** | **A landing (nina-ai.up.railway.app)** num navegador limpo: o hero "Cuidando de quem cuida", uma rolagem suave por 2 ou 3 seções e o cursor tocando em **"Falar com a Nina no Telegram"** | música |
+| **9–11s** | Transição: zoom para um celular. O Telegram abre na conversa com a **Nina** (foto do coração) | "whoosh" leve |
+| **11–19s** | **A Cláudia manda um áudio** (onda animada, a fala aparecendo em legenda palavra por palavra) | 🎙️ **voz da Cláudia:** *"Nina… eu tô perdida. Minha mãe é acamada, a Joana cuida de manhã, meu filho à tarde… e ninguém sabe se ela foi virada, se tomou o remédio. Eu vivo no grupo da família."* |
+| **19–24s** | **A Nina responde em áudio**, e logo abaixo vem a mensagem escrita | 🎙️ **voz da Nina:** *"Calma, Cláudia. Eu organizo isso com você 💛 Me conta quem cuida e me manda a foto da receita."* |
+| **24–33s** | **Montagem rápida, um corte a cada ~1,5s** no ritmo da música, cada um com uma palavra grande na tela: 📷 receita → "Encontrei 3 remédios. Confere?" ✅ · **"Escuta."** a Joana manda áudio → "Anotei ✅" · **"Passa."** o Pedro recebe a passagem carinhosa · **"Lembra."** "Hora de virar a vó 🔄" · **"Combina."** "O Pedro tem carro. Pergunto?" → "Posso levar 🚗" | música no ponto mais alto |
+| **33–39s** | **21h.** A música baixa. Mensagem de áudio da Nina para a Cláudia. A Cláudia responde "obrigada, Nina 💛" | 🎙️ **voz da Nina:** *"Hoje foi um dia tranquilo. Ela tomou os remédios e ouviu música à tarde. Você também pode descansar."* |
+| **39–44s** | Fundo claro. Logo **nina**, **"quem cuida de quem cuida"**, **nina-ai.up.railway.app · @nina_hack_ai_bot** | a música para; silêncio no logo |
+
+**Regras que continuam valendo:** nenhum corpo, nenhuma cama. Só telas, mãos e luz. Os textos dos celulares são os que o bot manda de verdade.

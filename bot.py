@@ -6,7 +6,7 @@ from telegram import InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMa
 from telegram.ext import (Application, CallbackQueryHandler, CommandHandler, ContextTypes, MessageHandler,
                           filters)
 
-from nina import cadastro, contas, conversa, ia, mensagens, rotina
+from nina import cadastro, contas, conversa, ia, mensagens, rotina, voz
 from nina.config import TELEGRAM_BOT_TOKEN
 
 logging.basicConfig(format="%(asctime)s %(levelname)s %(message)s", level=logging.INFO)
@@ -52,6 +52,11 @@ async def despachar(ctx, banco, chat_origem, envios):
                     await ctx.bot.send_document(cid, document=e["doc"][0], filename=e["doc"][1], caption=e["texto"])
                 else:
                     await ctx.bot.send_message(cid, e["texto"], disable_web_page_preview=True, **kw)
+                    if e.get("voz"):   # falou por áudio? a Nina responde em áudio também
+                        await ctx.bot.send_chat_action(cid, "record_voice")
+                        fala = await voz.sintetizar(e["texto"])
+                        if fala:
+                            await ctx.bot.send_voice(cid, voice=fala, filename="nina.mp3")
             except Exception as ex:
                 log.warning("falha ao enviar para %s: %s", cid, ex)
 

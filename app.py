@@ -8,7 +8,9 @@ from pathlib import Path
 
 import streamlit as st
 
-from nina import contas, conversa, ia, mensagens, rotina, seed
+import asyncio
+
+from nina import contas, conversa, ia, mensagens, rotina, seed, voz
 from nina.config import HORA_INICIAL_DEMO, TELEGRAM_BOT_TOKEN
 
 st.set_page_config(page_title="Nina · quem cuida de quem cuida", page_icon="assets/nina-icone.png", layout="centered")
@@ -68,6 +70,10 @@ with st.sidebar:
 def guardar(envios):
     agora = rotina.agora(conn).strftime("%H:%M")
     for e in envios:
+        if e.get("voz") and not e["doc"]:   # resposta em áudio, como no Telegram
+            fala = asyncio.run(voz.sintetizar(e["texto"]))
+            if fala:
+                e = {**e, "doc": (fala, "nina.mp3")}
         conn.execute("INSERT INTO mensagem (ts, cuidador_id, autor, texto, botoes, doc, doc_nome) VALUES (?,?,?,?,?,?,?)",
                      (agora, e["para"], "nina", e["texto"], json.dumps(e["botoes"], ensure_ascii=False),
                       e["doc"][0] if e["doc"] else None, e["doc"][1] if e["doc"] else None))
@@ -113,7 +119,9 @@ with st.container(key="chat"):
         corpo = html.escape(m["texto"] or "").replace("\n", "<br>")
         st.markdown(f"<div class='lin {lado}'><div class='bolha'>{corpo}<div class='hora'>{m['ts']}</div></div></div>",
                     unsafe_allow_html=True)
-        if m["doc"]:
+        if m["doc"] and (m["doc_nome"] or "").endswith(".mp3"):
+            st.audio(m["doc"], format="audio/mp3")
+        elif m["doc"]:
             st.download_button(f"📄 {m['doc_nome']}", m["doc"], file_name=m["doc_nome"], mime="application/pdf",
                                key=f"doc{m['id']}")
         if not m["usado"]:

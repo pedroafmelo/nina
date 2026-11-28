@@ -15,9 +15,10 @@ BOTOES = {"cheguei": "✅ Cheguei", "saindo": "👋 Saindo", "como": "💛 Como 
           "agenda": "📅 Agenda", "relatorio": "📄 Relatório"}
 
 
-def envio(para, texto, botoes=None, eu=False, doc=None):
-    """para: id do cuidador. eu=True: resposta para quem falou (só no aparelho de origem)."""
-    return {"para": para, "texto": texto, "botoes": botoes or [], "eu": eu, "doc": doc}
+def envio(para, texto, botoes=None, eu=False, doc=None, voz=False):
+    """para: id do cuidador. eu=True: resposta para quem falou (só no aparelho de origem).
+    voz=True: a tela também manda essa resposta em áudio (quando a pessoa falou por áudio)."""
+    return {"para": para, "texto": texto, "botoes": botoes or [], "eu": eu, "doc": doc, "voz": voz}
 
 
 def bt(texto, acao):
@@ -48,6 +49,16 @@ def proteger(resposta: str) -> str:
 
 # ---------- o que a pessoa disse (texto ou áudio) ----------
 def entrada(conn, eu, texto=None, audio=None, mime="audio/ogg"):
+    """Quem fala por áudio recebe a resposta principal também em áudio."""
+    out = _entrada(conn, eu, texto, audio, mime)
+    if audio:
+        minhas = [e for e in out if e["eu"]]
+        if minhas:
+            minhas[-1]["voz"] = True
+    return out
+
+
+def _entrada(conn, eu, texto=None, audio=None, mime="audio/ogg"):
     p = rotina.pessoa(conn)
     agora = rotina.agora(conn)
     try:

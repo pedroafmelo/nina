@@ -74,3 +74,15 @@ def test_lembrete_volta_bem_depois_e_com_outro_texto(conn, gente):
     conversa.rotina.avancar_relogio(conn, 40)
     segunda = [e["texto"] for e in conversa.verificar(conn, "t2") if e["para"] == joana]
     assert segunda and segunda[0] not in primeira                      # 1h depois: volta, com outro jeito
+
+
+def test_fala_da_nina_sem_emoji_nem_marcadores():
+    from nina.voz import para_fala
+    f = para_fala("Anotei ✅\n🔄 Posição: lado direito\n💧 Água: +600 ml\n\nObrigada, Joana 💛")
+    assert "✅" not in f and "💛" not in f and "\n" not in f
+    assert f.startswith("Anotei") and "Obrigada, Joana" in f
+
+
+def test_quem_fala_por_audio_recebe_resposta_em_audio(conn, gente):
+    envios = conversa.entrada(conn, gente["Joana"], audio=b"fake", mime="audio/ogg")
+    assert [e for e in envios if e["eu"]][-1]["voz"] is True
