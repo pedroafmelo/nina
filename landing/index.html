@@ -153,8 +153,8 @@ section[id] { scroll-margin-top: 80px; }
 .phone-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--line); line-height: 1.2; }
 .phone-head b { display: block; font-weight: 600; font-size: 17px; }
 .phone-head span { font-size: 13px; color: var(--muted); }
-/* rosto do bot: espaço reservado até desenharmos o personagem */
-.bot-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--ink); font-weight: 700; font-size: 19px; flex: none; }
+/* rosto da Nina (assets/nina-rosto.svg) */
+.bot-avatar { display: block; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex: none; }
 .msgs { display: flex; flex-direction: column; justify-content: flex-end; height: 190px; overflow: hidden; padding: 12px 14px 4px; }
 @media (min-width: 640px) { .msgs { height: 340px; padding: 16px 18px 4px; } }
 .story:not(.on) .msgs { height: auto; }
@@ -286,6 +286,17 @@ footer .logo { font-size: 22px; color: var(--ink); }
   <symbol id="i-sino" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16ZM10 20.5a2 2 0 0 0 4 0"/></symbol>
   <symbol id="i-tg" viewBox="0 0 24 24" fill="currentColor"><path d="M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.3-.2 1.6l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.9-1.4-1.5ZM9.5 14.3l8.6-5.4c.4-.3.8-.1.5.2l-7.1 6.4-.3 3.1-1.7-4.3Z"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5L8 5.5Z"/></symbol>
+  <symbol id="nina-face" viewBox="25 30 150 150"><rect width="200" height="200" fill="#faf6f0"/>
+    <circle cx="100" cy="94" r="56" fill="#f2a07b"/>
+    <path d="M38 150 C60 124 140 124 162 150 C158 176 132 190 100 190 C68 190 42 176 38 150 Z" fill="#94b89c"/>
+    <path d="M70 140 C84 152 116 152 130 140" fill="none" stroke="#7fa588" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="72" cy="106" rx="9" ry="5.5" fill="#e3784d" opacity=".45"/>
+    <ellipse cx="128" cy="106" rx="9" ry="5.5" fill="#e3784d" opacity=".45"/>
+    <g fill="none" stroke="#2b2420" stroke-width="5" stroke-linecap="round">
+      <path d="M74 90 q8 -10 16 0"/>
+      <path d="M110 90 q8 -10 16 0"/>
+      <path d="M90 110 q10 9 20 0"/>
+    </g></symbol>
   <symbol id="logo" viewBox="0 0 36 26"><circle cx="13" cy="13" r="11" fill="#f2a07b"/><circle cx="23" cy="13" r="11" fill="#94b89c" fill-opacity=".85"/></symbol>
 </svg>
 
@@ -368,7 +379,7 @@ footer .logo { font-size: 22px; color: var(--ink); }
 
         <div class="phone">
           <div class="phone-head">
-            <span class="bot-avatar" aria-hidden="true">N</span>
+            <svg class="bot-avatar" aria-hidden="true"><use href="#nina-face"/></svg>
             <div><b>Nina</b><span>no Telegram · cuidado da Dona Maria</span></div>
           </div>
           <div class="msgs" aria-live="polite">
@@ -459,7 +470,7 @@ footer .logo { font-size: 22px; color: var(--ink); }
           <p>No fim do turno, um áudio no Telegram, do jeito que já se faz no WhatsApp. A Nina entende e atualiza o dia. Sem formulário.</p>
           <div class="visual">
             <div class="v chatv">
-              <div class="v-head"><span class="bot-avatar" aria-hidden="true">N</span>Nina no Telegram</div>
+              <div class="v-head"><svg class="bot-avatar" aria-hidden="true"><use href="#nina-face"/></svg>Nina no Telegram</div>
               <div class="b me"><div><div class="t"><span class="audio"><span class="play"><svg width="14" height="14" aria-hidden="true"><use href="#i-play"/></svg></span><span class="wave" aria-hidden="true"></span><span class="tabular">0:14</span></span></div></div></div>
               <div class="b nina"><div><div class="t">Anotei tudo ✅ Obrigada, Joana. Bom descanso!</div></div></div>
               <div class="b ev"><div><div class="t">4 tarefas marcadas como feitas</div></div></div>

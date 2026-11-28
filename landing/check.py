@@ -35,4 +35,8 @@ assert "need > stage.clientHeight" in html, "história presa sem checar se cabe"
 assert html.count('href="https://web.telegram.org/k/#@nina_hack_ai_bot"') >= 2, "falta o link do Telegram Web"
 assert "Cuidando de quem cuida." in html, "hero desatualizado"
 
+# o rosto da Nina (versão B) substitui o "N" provisório nos dois chats
+assert html.count('<use href="#nina-face"/>') >= 2, "rosto da Nina faltando nos chats"
+assert 'aria-hidden="true">N</span>' not in html, "ainda tem o N provisório"
+
 print("ok")
