@@ -173,10 +173,11 @@ section[id] { scroll-margin-top: 80px; }
 .b { display: grid; grid-template-rows: 1fr; padding-bottom: 10px; }
 .b > div { min-height: 0; overflow: hidden; display: flex; }
 .b .t { max-width: 88%; padding: 10px 14px; border-radius: var(--r-bubble); font-size: 15.5px; line-height: 1.4; background: var(--surface); }
-.b.me > div { justify-content: flex-start; }
-.b.me .t { border-top-left-radius: 6px; }
-.b.nina > div { justify-content: flex-end; }
-.b.nina .t { background: var(--accent-soft); border-top-right-radius: 6px; }
+/* o celular é de quem cuida, como no Telegram: quem envia fica à direita, a Nina (o contato) à esquerda */
+.b.me > div { justify-content: flex-end; }
+.b.me .t { border-top-right-radius: 6px; }
+.b.nina > div { justify-content: flex-start; }
+.b.nina .t { background: var(--accent-soft); border-top-left-radius: 6px; }
 .b.ev > div { justify-content: center; }
 .b.ev .t { padding: 5px 13px; border-radius: 999px; font-size: 13px; color: var(--muted); }
 .b .t ul { margin-top: 4px; }
