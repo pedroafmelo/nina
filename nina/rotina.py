@@ -245,3 +245,79 @@ def historico(conn, agora, dias=7):
             "observacoes": [r["valor"] for r in rows if r["tipo"] == "observacao"],
         })
     return {"pessoa": pessoa(conn), "dias": out}
+
+
+# ---------- check-in / check-out ----------
+def presenca_aberta(conn, cuidador_id):
+    r = conn.execute("SELECT * FROM presenca WHERE cuidador_id=? AND saida IS NULL ORDER BY id DESC LIMIT 1",
+                     (cuidador_id,)).fetchone()
+    return dict(r) if r else None
+
+
+def em_turno_agora(conn):
+    return [dict(r) for r in conn.execute("""SELECT p.*, c.nome FROM presenca p JOIN cuidador c ON c.id=p.cuidador_id
+                                             WHERE p.saida IS NULL ORDER BY p.entrada""")]
+
+
+def checkin(conn, cuidador_id, agora):
+    aberta = presenca_aberta(conn, cuidador_id)
+    if aberta:
+        return aberta, False
+    conn.execute("INSERT INTO presenca (cuidador_id, entrada) VALUES (?, ?)", (cuidador_id, agora.strftime(FMT)))
+    conn.commit()
+    return presenca_aberta(conn, cuidador_id), True
+
+
+def checkout(conn, cuidador_id, agora):
+    conn.execute("UPDATE presenca SET saida=? WHERE cuidador_id=? AND saida IS NULL", (agora.strftime(FMT), cuidador_id))
+    conn.commit()
+
+
+def fim_do_turno(conn, cuidador_id, agora):
+    r = conn.execute("SELECT fim FROM turno WHERE cuidador_id=? AND dia=? AND inicio<=? AND fim>? LIMIT 1",
+                     (cuidador_id, agora.date().isoformat(), (agora + timedelta(minutes=30)).strftime("%H:%M"),
+                      agora.strftime("%H:%M"))).fetchone()
+    if r:
+        return datetime.combine(agora.date(), datetime.strptime(r["fim"], "%H:%M").time())
+    return agora + timedelta(hours=4)
+
+
+def proximo_turno(conn, agora, exceto_id=None):
+    """Quem assume depois: o próximo turno da escala que começa a partir de agora."""
+    r = conn.execute("""SELECT t.*, c.nome FROM turno t JOIN cuidador c ON c.id=t.cuidador_id
+                        WHERE (t.dia > ? OR (t.dia = ? AND t.inicio >= ?)) AND t.cuidador_id != ?
+                        ORDER BY t.dia, t.inicio LIMIT 1""",
+                     (agora.date().isoformat(), agora.date().isoformat(),
+                      (agora - timedelta(minutes=30)).strftime("%H:%M"), exceto_id or -1)).fetchone()
+    return dict(r) if r else None
+
+
+def tarefas_ate(conn, agora, fim):
+    """Tarefas do turno, calculadas por regra fixa: posições, remédios e água."""
+    p = pessoa(conn)
+    pos = estado_posicao(conn, agora)
+    posicoes, t, lado = [], pos["quando"], pos["proxima"]
+    while t <= fim and len(posicoes) < 8:
+        posicoes.append({"hora": t, "lado": lado, "atrasada": t < agora - timedelta(minutes=TOLERANCIA_ATRASO_MIN)})
+        lado = proxima_posicao(lado)
+        t += timedelta(minutes=p["intervalo_posicao_min"])
+    rem = estado_remedios(conn, agora)
+    remedios = [r for r in rem["itens"] if r["status"] in ("atrasado", "agora")
+                or (r["status"] == "pendente" and r["hora"] <= fim.strftime("%H:%M"))]
+    agua = estado_agua(conn, agora)
+    falta = max(0, agua["meta"] - agua["total"])
+    horas = (fim - agora).total_seconds() / 3600
+    return {"posicoes": posicoes, "remedios": remedios, "modo_remedio": rem["modo"], "app": rem.get("app"),
+            "agua_falta": falta, "agua_por_hora": int(round(falta / horas, -1)) if horas >= 1.5 else None, "fim": fim}
+
+
+def pendencias_turno(conn, agora):
+    """O que ficou em aberto, para perguntar antes do check-out."""
+    out = []
+    pos = estado_posicao(conn, agora)
+    if pos["status"] in ("atrasada", "agora"):
+        out.append({"tipo": "posicao", "lado": pos["proxima"], "texto": f"Mudança de posição das {pos['quando'].strftime('%H:%M')}"})
+    for r in estado_remedios(conn, agora)["itens"]:
+        if r["status"] in ("atrasado", "agora"):
+            out.append({"tipo": "remedio", "nome": r["nome"], "hora": r["hora"], "texto": f"{r['nome']} das {r['hora']}"})
+    return out

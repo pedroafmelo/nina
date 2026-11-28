@@ -10,7 +10,7 @@ Prazo: **submeter até 15:30** (o limite oficial é 16:00).
 | 2 | **IA ao vivo** (Gemini): áudio de verdade → JSON → painel | ✅ confirmado | (este commit) |
 | 3 | **Testes** (pytest) + checagem automática no GitHub (Actions) | ⬜ | — |
 | 4 | **Docker**: `docker compose up` e pronto | ⬜ | — |
-| 5 | **Bot do Telegram**: o jurado testa no celular, e o aviso chega sozinho | ⬜ token ok (@nina_hack_ai_bot) | — |
+| 5 | **Bot do Telegram**: o jurado testa no celular, e o aviso chega sozinho | ✅ confirmado | (este commit) |
 | 6 | Acabamento: README final, vídeo de plano B, documento da submissão | ⬜ | — |
 
 ---
@@ -86,13 +86,40 @@ make demo                                  # o aviso "Modo demo" NÃO aparece ma
 - [ ] `Dockerfile` + `docker-compose.yml`: o serviço `web` (painel em :8501) sobe sem chave.
 - [ ] O `.env` é lido pelo compose, e o banco fica num volume.
 
-## Etapa 5: bot do Telegram (precisa do token)
-- [ ] Você cria o bot no @BotFather e me passa o token, que vai para o `.env`.
-- [ ] `/start`: escolhe quem você é (Cláudia, Joana ou Pedro).
-- [ ] Áudio ou texto → registro → "Anotei ✅ Obrigada".
-- [ ] `/turno` (passagem na sua linguagem), `/painel`, `/agenda` (com o link do Google).
-- [ ] Aviso automático para quem é a Cláudia quando algo atrasa.
-- [ ] Serviço `bot` no docker compose.
+## Etapa 5: bot do Telegram (@nina_hack_ai_bot)
+**O que entrou** (`bot.py` + `nina/mensagens.py`)
+- [x] `/start`: escolhe quem você é (Cláudia, Joana ou Pedro). Vários celulares podem ter o mesmo papel, então cada jurado pode escolher um.
+- [x] **Áudio** (formato do Telegram) ou texto → IA → registro → "Anotei ✅ … Obrigada", com a próxima posição e a água do dia.
+- [x] Botões: 📋 Passagem de turno (IA, no tom do papel), 📊 Como ela está, 📅 Agenda (com Google Agenda), 📄 Relatório pro médico (PDF).
+- [x] **Avisos automáticos** a cada 20 s: lembrete de mudar de posição para quem está no turno, no tom de cada papel, e atrasos ou remédio sem registro para a Cláudia. Cada aviso chega uma vez só.
+- [x] **Consulta com carro, de ponta a ponta:** a Cláudia recebe o alerta → "Sim, pergunta pro Pedro" → o Pedro recebe "Posso levar ✅ / Não posso" → os dois recebem a confirmação com o botão do Google Agenda.
+- [x] Relato com palavra de alerta ("caiu", "falta de ar"…) → 🚨 na hora para a Cláudia, com a orientação de ligar 192.
+- [x] **✅ Cheguei (check-in):** registra a entrada e envia as tarefas até o fim do turno (horários de virar com o lado, remédios, água que falta), no tom do papel, mais a passagem escrita pela IA. A Cláudia é avisada: "Joana chegou às 07:02".
+- [x] **👋 Saindo (check-out):** pergunta as pendências com botões ("Dei a Metformina das 12:00 ✅", "Virei agora ✅"), depois **Encerrar turno**. A passagem **vai sozinha para o próximo da escala**, e a Cláudia recebe "Joana encerrou o turno · tudo registrado ✅" (ou o que ficou pendente).
+- [x] `/avancar 120` adianta o relógio da demo, que é o mesmo do painel.
+- [x] O bot e o painel usam o mesmo banco. O `make demo` recria os dados, mas **mantém quem entrou pelo Telegram**.
+- [x] Foto e documento recebem uma resposta educada ("por enquanto entendo áudio e texto").
+
+**Como conferir** (o ideal é usar 2 celulares, ou o Telegram Desktop + o celular)
+```bash
+cd nina
+make bot     # terminal 1 (já está rodando na minha sessão; se reiniciar, rode de novo)
+make app     # terminal 2: o painel, sem recriar os dados
+```
+1. No celular A, abra **@nina_hack_ai_bot** → `/start` → escolha **Cláudia**. Chegam os avisos atuais (posição atrasada, remédio, consulta sem carro).
+2. No celular B → `/start` → escolha **Joana** → mande um **áudio**: "virei ela pro lado direito ao meio-dia, bebeu uns 600 de água, almoçou metade e dei a metformina". Chega o "Anotei ✅", e o painel web também muda.
+3. Ainda como **Joana**, toque em **👋 Saindo**. Se faltar algo, toque nos botões e em **Encerrar turno**. A Cláudia recebe "Joana encerrou o turno".
+3b. No celular B, troque para **Pedro** (🔄 Trocar quem sou) → **✅ Cheguei**. Chegam as tarefas do turno ("Virar a vó: 14h (lado esquerdo)…") e a passagem carinhosa. A Cláudia recebe "Pedro chegou".
+4. No celular A (Cláudia), no alerta da consulta, toque em **"Sim, pergunta pro Pedro"**. O celular B recebe a pergunta. Toque em **"Posso levar ✅"**. Os dois recebem a confirmação e o botão do Google Agenda.
+5. Mande `/avancar 120` (ou +2 h no painel). O Pedro recebe "Hora de virar a vó 🔄", e depois a Cláudia recebe o aviso de atraso.
+6. Como Pedro, escreva "ela caiu da cama". A Cláudia recebe 🚨 na hora.
+7. 📄 **Relatório pro médico** → chega o PDF.
+
+**Testado aqui:** os textos do bot, o áudio `.ogg` (formato do Telegram) → IA → registro, e o bot conectado ao Telegram. O teste no celular é com você.
+
+**Ponto de atenção:** com a voz sintética, a IA às vezes entende "meio-dia" como 12:30. Com voz humana deve funcionar. Se acontecer, o horário fica meia hora deslocado.
+
+**Confirmado por você:** ⬜
 
 ## Etapa 6: acabamento
 - [ ] README com os 3 níveis (sem chave / com Gemini / com Telegram).

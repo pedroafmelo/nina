@@ -14,6 +14,7 @@ DEMO_DIR = Path(__file__).resolve().parent / "demo"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 
 # Fuso de João Pessoa (America/Recife), sem horário de verão
 FUSO = timezone(timedelta(hours=-3))

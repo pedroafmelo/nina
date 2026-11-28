@@ -16,6 +16,15 @@ def iso(d):
 
 def main():
     DIA_DEMO = date.today()   # os dados são sempre relativos a hoje
+    # quem já entrou pelo Telegram continua cadastrado depois de recriar os dados
+    vinculos = []
+    if DB_PATH.exists():
+        try:
+            velho = conectar()
+            vinculos = [tuple(r) for r in velho.execute("SELECT chat_id, cuidador_id, nome_telegram FROM telegram")]
+            velho.close()
+        except Exception:
+            pass
     for sufixo in ("", "-wal", "-shm"):   # o modo WAL cria arquivos auxiliares
         f = DB_PATH.with_name(DB_PATH.name + sufixo)
         if f.exists():
@@ -91,8 +100,9 @@ def main():
 
     c.executemany("INSERT INTO registro (ts, cuidador_id, tipo, valor, detalhe, origem) VALUES (?,?,?,?,?,?)", regs)
     c.execute("INSERT INTO relogio VALUES (1, 'demo', ?)", (f"{iso(DIA_DEMO)} {HORA_INICIAL_DEMO}",))
+    c.executemany("INSERT INTO telegram VALUES (?,?,?)", vinculos)
     conn.commit()
-    print(f"Seed OK: {len(regs)} registros em {DB_PATH.name}")
+    print(f"Seed OK: {len(regs)} registros em {DB_PATH.name} · {len(vinculos)} contato(s) do Telegram mantido(s)")
 
 
 if __name__ == "__main__":

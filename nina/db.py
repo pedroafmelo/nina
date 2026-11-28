@@ -47,6 +47,21 @@ CREATE TABLE IF NOT EXISTS relogio (
     modo TEXT CHECK (modo IN ('demo', 'real')),
     valor TEXT          -- YYYY-MM-DD HH:MM (só no modo demo)
 );
+CREATE TABLE IF NOT EXISTS telegram (
+    chat_id INTEGER PRIMARY KEY,
+    cuidador_id INTEGER REFERENCES cuidador(id),
+    nome_telegram TEXT
+);
+CREATE TABLE IF NOT EXISTS presenca (
+    id INTEGER PRIMARY KEY,
+    cuidador_id INTEGER REFERENCES cuidador(id),
+    entrada TEXT,      -- YYYY-MM-DD HH:MM (check-in)
+    saida TEXT         -- YYYY-MM-DD HH:MM (check-out), NULL enquanto está no turno
+);
+CREATE TABLE IF NOT EXISTS aviso_enviado (
+    chave TEXT PRIMARY KEY,
+    ts TEXT
+);
 CREATE TABLE IF NOT EXISTS compromisso (
     id INTEGER PRIMARY KEY,
     dia TEXT, hora TEXT, tipo TEXT, local TEXT,

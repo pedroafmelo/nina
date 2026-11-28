@@ -39,13 +39,26 @@ O vídeo precisa fazer a pessoa **sentir** o alívio de quem cuida, sem **expor*
 
 *(Funcionalidade a anotar: **a Nina fala**. É bom para quem prefere ouvir a ler, como familiares mais velhos ou cuidadoras com pouca leitura. Implementação futura: transformar o texto da passagem em voz.)*
 
-### 4. Agenda: a consulta sem carro
-> **Nina → Cláudia:** Sexta, 14h, tem cardiologista. Quem está escalado não tem carro. O Pedro tem e pode acompanhar. Pergunto para ele?
-> **Cláudia:** Pode!
-> **Pedro:** Eu levo 👍
-> **Nina:** Combinado. 📅 Coloquei na agenda de vocês dois e vou lembrar na véspera.
+### 4. Agenda: a Nina pergunta ao Pedro, com carinho ⭐ (cena favorita, já funciona no bot)
+Mostrar **dois celulares lado a lado**: à esquerda o da Cláudia, à direita o do Pedro. São os textos reais do bot.
 
-*(Mostra a conexão com o calendário, que já está implementada na aba Agenda.)*
+> **Nina → Cláudia:** 🟡 Dia 01/12, 14:00: Cardiologista. Quem está escalado (Joana) não tem carro. Pedro tem carro e pode acompanhar. Pergunto?
+> *[Sim, pergunta pro Pedro]* ← a Cláudia toca
+> **Nina → Cláudia:** Pode deixar, já perguntei pro Pedro com carinho 💛 Assim que ele responder, eu te conto.
+
+> **Nina → Pedro:** Oi, Pedro! 💛 Tudo bem?
+> A vó tem consulta com o cardiologista na terça, 01/12, às 14h, e precisa de alguém com carro para levar. A Cláudia pediu para eu te perguntar se você consegue ir com ela 🚗
+> Ela vai ficar feliz com a sua companhia. E se não der, tudo bem também, é só me dizer 🙂
+> *[Posso levar 🚗]* *[Dessa vez não dá]* ← o Pedro toca em "Posso levar"
+
+> **Nina → Pedro:** Que bom, Pedro! 🥰 Combinado: você leva a vó na terça, 01/12, às 14h. Na véspera eu te lembro, e no dia te mando o relatório para mostrar ao médico.
+> *[📅 Adicionar ao Google Agenda]*
+> **Nina → Cláudia:** Boa notícia 💛 O Pedro vai levar a sua mãe na consulta de terça, 01/12, às 14h. Uma preocupação a menos para você.
+
+> *(na véspera, 18h)* **Nina → Pedro:** Oi, Pedro! Lembrete com carinho 💛 Amanhã (terça, 01/12, às 14h) você leva a vó no cardiologista. Te mando o relatório aqui antes de sair 📄🚗
+
+**Por que essa cena funciona:** mostra a Nina **coordenando pessoas**, não só guardando dados, que é o nosso diferencial. Ela pede com carinho, sem cobrar ("se não der, tudo bem também"), e alivia quem coordena ("uma preocupação a menos para você").
+**Ponto alto no vídeo:** o momento em que o celular do Pedro vibra com a pergunta, e depois o "Boa notícia 💛" chegando no celular da Cláudia.
 
 ### 5. Fim do dia: a Nina cuida de quem cuida
 > **Nina → Cláudia, 21h:** 🎙️ "Oi, Cláudia. Hoje foi um dia tranquilo. Sua mãe tomou todos os remédios, foi virada no horário e ouviu música à tarde. Amanhã quem cobre a tarde é o Pedro. Você também pode descansar. 💛"
@@ -64,8 +77,8 @@ O vídeo precisa fazer a pessoa **sentir** o alívio de quem cuida, sem **expor*
 | 0–5s | Mãos da Cláudia com o celular à noite, várias notificações do grupo da família | "Cuidar de quem a gente ama cansa. Ainda mais quando o cuidado é dividido." |
 | 5–10s | Chat: a Joana manda um **áudio** (onda animada) → a Nina responde "Anotei, obrigada" | "A Nina escuta quem cuida…" |
 | 10–16s | A Nina manda um **áudio** para o Pedro, com a passagem em linguagem simples, e um detalhe de afeto (música) | "…e passa para o próximo, do jeito de cada um." |
-| 16–21s | **Documento** de alta lido → rotina montada. Agenda: "O Pedro leva na sexta" 📅 | "Organiza a rotina, a agenda e quem leva na consulta." |
-| 21–27s | 21h, mensagem de áudio da Nina para a Cláudia: "Você também pode descansar 💛" | "E lembra quem cuida de que também precisa de cuidado." |
+| 16–22s | **Dois celulares:** a Nina pergunta ao Pedro, com carinho, se ele leva a vó na consulta → "Posso levar 🚗" → "Boa notícia 💛" no celular da Cláudia | "Combina quem leva na consulta, com carinho, sem cobrar ninguém." |
+| 22–27s | 21h, mensagem de áudio da Nina para a Cláudia: "Você também pode descansar 💛" | "E lembra quem cuida de que também precisa de cuidado." |
 | 27–30s | Logo: **nina · quem cuida de quem cuida** | "Nina. Quem cuida de quem cuida." |
 
 **Notas de produção:**

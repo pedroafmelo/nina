@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: setup seed demo teste-ia
+.PHONY: setup seed demo app bot teste-ia
 
 setup:
 	python3 -m venv .venv
@@ -13,6 +13,14 @@ seed:
 
 demo: seed
 	.venv/bin/streamlit run app.py
+
+# painel sem recriar os dados
+app:
+	.venv/bin/streamlit run app.py
+
+# bot do Telegram (precisa de TELEGRAM_BOT_TOKEN no .env); rode em outro terminal
+bot:
+	$(PY) bot.py
 
 # Teste rápido do Gemini: texto (ou áudio) -> JSON do relato
 teste-ia:
