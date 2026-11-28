@@ -24,4 +24,11 @@ for url in re.findall(r'(?:src|href)="(https?://[^"]+)"', html):
 for word in ["depoimento", "certificad", "parceiros"]:
     assert word not in low, f"palavra proibida: {word}"
 
+# revisão final: só citar regras que existem no código (nina/rotina.py)
+assert "dose duplicada" not in low, "cita regra de dose duplicada, que não existe no código"
+# revisão final: sem a rolagem presa, o chat mostra todas as mensagens
+assert ".story:not(.on) .msgs { height: auto; }" in html, "chat estático cortado"
+# revisão final: a história só fica presa quando cabe na tela
+assert "need > stage.clientHeight" in html, "história presa sem checar se cabe"
+
 print("ok")

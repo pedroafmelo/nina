@@ -129,7 +129,7 @@ section[id] { scroll-margin-top: 80px; }
 .rows > li:first-child { border-top: 0; }
 /* celular: o painel inteiro precisa caber na tela presa, então as linhas ficam enxutas */
 @media (max-width: 639px) {
-  .rows > li { padding: 8px 0; font-size: 15px; }
+  .rows > li { padding: 6px 0; font-size: 15px; }
   .rows .ico { display: none; }
   .rows .what small:not(.keep) { display: none; }
   .day-head b { font-size: 16px; }
@@ -155,6 +155,17 @@ section[id] { scroll-margin-top: 80px; }
 .bot-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: var(--ink); font-weight: 700; font-size: 19px; flex: none; }
 .msgs { display: flex; flex-direction: column; justify-content: flex-end; height: 190px; overflow: hidden; padding: 12px 14px 4px; }
 @media (min-width: 640px) { .msgs { height: 340px; padding: 16px 18px 4px; } }
+.story:not(.on) .msgs { height: auto; }
+@media (max-width: 639px) {
+  .stage { gap: 6px; padding: 8px; }
+  .stage-row { gap: 8px; }
+  .day { padding: 14px 16px; }
+  .phone-head { padding: 8px 14px; }
+  .phone-head .bot-avatar { width: 36px; height: 36px; font-size: 16px; }
+  .story.on .msgs { height: 160px; }
+  .stage .caption { gap: 10px; padding: 8px 14px 8px 10px; font-size: 13px; }
+  .stage .fict { font-size: 12px; }
+}
 
 /* balões */
 .b { display: grid; grid-template-rows: 1fr; padding-bottom: 10px; }
@@ -369,14 +380,14 @@ footer .logo { font-size: 22px; color: var(--ink); }
               <ul><li>14h: virar para o lado esquerdo</li><li>Água: 1.000 de 1.500 ml</li><li>Almoço: metade · metformina dada</li><li>Pele avermelhada nas costas: observar</li></ul>
             </div></div></div>
             <div class="b ev" data-from="5"><div><div class="t">A mesma passagem, para o Pedro (neto)</div></div></div>
-            <div class="b nina" data-from="5"><div><div class="t">Oi, Pedro! A vó passou bem a manhã 💛 Às duas, vira ela pro lado esquerdo e coloca um travesseiro entre os joelhos. Ela bebeu pouca água, então oferece um copinho a cada hora. E dá uma olhadinha na pele das costas, tá meio vermelha.</div></div></div>
+            <div class="b nina" data-from="5"><div><div class="t">Oi, Pedro! A vó passou bem a manhã 💛 Às duas, vira ela pro lado esquerdo. Ela bebeu pouca água: oferece um copinho a cada hora. E olha a pele das costas, tá meio vermelha.</div></div></div>
           </div>
         </div>
       </div>
 
       <div class="caption" aria-hidden="true">
         <span class="steps"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <span class="cap-text">A mesma passagem, do jeito de cada um</span>
+        <span class="cap-text">A mesma passagem, para o Pedro</span>
       </div>
       <p class="fict">Exemplo com dados fictícios.</p>
     </div>
@@ -489,7 +500,7 @@ footer .logo { font-size: 22px; color: var(--ink); }
       <p class="eyebrow">Segurança</p>
       <h2 class="h2" style="margin-top:12px">A IA ajuda. Quem decide é uma pessoa.</h2>
       <div class="grid">
-        <div class="card"><h3>O crítico não depende da IA</h3><p>Horário de remédio, dose duplicada e mudança de posição atrasada são regras fixas, escritas no código.</p></div>
+        <div class="card"><h3>O crítico não depende da IA</h3><p>Atraso na mudança de posição, meta de água, aviso para quem coordena e palavras de alerta, como queda ou febre, são regras fixas, escritas no código.</p></div>
         <div class="card"><h3>Nada vale sem conferência</h3><p>O cadastro e os remédios só entram depois que alguém da família confere.</p></div>
         <div class="card"><h3>Não faz diagnóstico</h3><p>A Nina não diagnostica, não receita e não define dose. Ela organiza e avisa.</p></div>
         <div class="card"><h3>Dados de saúde com cuidado</h3><p>Cada pessoa vê só o que precisa. No uso real, é preciso o consentimento do idoso ou do responsável (LGPD). Na demo, todos os dados são fictícios.</p></div>
@@ -532,12 +543,12 @@ footer .logo { font-size: 22px; color: var(--ink); }
 
   // história: o passo (0 a 5) vem de quanto o contêiner já rolou. Sem JS ou com movimento reduzido, fica no último passo.
   const CAPS = [
-    "13:50 · a Joana está terminando o turno",
+    "13:50 · a Joana termina o turno",
     "Ela manda um áudio de 14 segundos",
     "A Nina ouve e entende",
-    "O painel do dia se atualiza sozinho",
-    "Passagem de turno, versão para a cuidadora",
-    "A mesma passagem, versão para o Pedro",
+    "O painel se atualiza sozinho",
+    "A passagem para a cuidadora",
+    "A mesma passagem, para o Pedro",
   ];
   const story = document.querySelector(".story");
   const dots = [...story.querySelectorAll(".steps i")];
@@ -559,8 +570,15 @@ footer .logo { font-size: 22px; color: var(--ink); }
     dots.forEach((d, i) => { d.className = i < step ? "done" : i === step ? "now" : ""; });
     capText.textContent = CAPS[step];
   };
-  if (!reduced) {
-    story.classList.add("on");
+  const stage = story.querySelector(".stage");
+  story.classList.add("on");
+  // shortcut: decide uma vez ao carregar; numa tela baixa demais, a história fica estática no último passo
+  // soma os filhos: o scrollHeight inclui o degradê do ::before, que passa da borda
+  const cs = getComputedStyle(stage);
+  const need = [...stage.children].reduce((h, c) => h + c.offsetHeight, 0)
+    + parseFloat(cs.rowGap) * (stage.children.length - 1) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  if (reduced || need > stage.clientHeight) story.classList.remove("on");
+  if (story.classList.contains("on")) {
     const update = () => {
       const total = story.offsetHeight - innerHeight;
       const p = total > 0 ? -story.getBoundingClientRect().top / total : 1;
@@ -576,11 +594,11 @@ footer .logo { font-size: 22px; color: var(--ink); }
   // como funciona: no desktop, o visual do passo ativo fica preso à direita
   const hiw = document.querySelector(".hiw");
   const steps = [...hiw.querySelectorAll(":scope > ol > li")];
-  const stage = hiw.querySelector(".hiw-stage > div");
+  const hiwStage = hiw.querySelector(".hiw-stage > div");
   hiw.classList.add("on");
   const activate = (i) => {
     steps.forEach((s, j) => s.classList.toggle("active", j === i));
-    stage.replaceChildren(steps[i].querySelector(".visual").cloneNode(true));
+    hiwStage.replaceChildren(steps[i].querySelector(".visual").cloneNode(true));
   };
   activate(0);
   const io = new IntersectionObserver(
