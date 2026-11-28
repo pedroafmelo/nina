@@ -79,7 +79,7 @@ Mostrar **dois celulares lado a lado**: à esquerda o da Cláudia, à direita o 
 | 10–16s | A Nina manda um **áudio** para o Pedro, com a passagem em linguagem simples, e um detalhe de afeto (música) | "…e passa para o próximo, do jeito de cada um." |
 | 16–22s | **Dois celulares:** a Nina pergunta ao Pedro, com carinho, se ele leva a vó na consulta → "Posso levar 🚗" → "Boa notícia 💛" no celular da Cláudia | "Combina quem leva na consulta, com carinho, sem cobrar ninguém." |
 | 22–27s | 21h, mensagem de áudio da Nina para a Cláudia: "Você também pode descansar 💛" | "E lembra quem cuida de que também precisa de cuidado." |
-| 27–30s | Logo: **nina · quem cuida de quem cuida** | "Nina. Quem cuida de quem cuida." |
+| 27–30s | Logo: **nina · cuidando de quem cuida** | "Nina. Cuidando de quem cuida." |
 
 **Notas de produção:**
 - Voz neural calma (Thalita ou Francisca). Ou, melhor ainda, uma pessoa do time gravando.
@@ -105,6 +105,6 @@ Mostrar **dois celulares lado a lado**: à esquerda o da Cláudia, à direita o 
 | **19–24s** | **A Nina responde em áudio**, e logo abaixo vem a mensagem escrita | 🎙️ **voz da Nina:** *"Calma, Cláudia. Eu organizo isso com você 💛 Me conta quem cuida e me manda a foto da receita."* |
 | **24–33s** | **Montagem rápida, um corte a cada ~1,5s** no ritmo da música, cada um com uma palavra grande na tela: 📷 receita → "Encontrei 3 remédios. Confere?" ✅ · **"Escuta."** a Joana manda áudio → "Anotei ✅" · **"Passa."** o Pedro recebe a passagem carinhosa · **"Lembra."** "Hora de virar a vó 🔄" · **"Combina."** "O Pedro tem carro. Pergunto?" → "Posso levar 🚗" | música no ponto mais alto |
 | **33–39s** | **21h.** A música baixa. Mensagem de áudio da Nina para a Cláudia. A Cláudia responde "obrigada, Nina 💛" | 🎙️ **voz da Nina:** *"Hoje foi um dia tranquilo. Ela tomou os remédios e ouviu música à tarde. Você também pode descansar."* |
-| **39–44s** | Fundo claro. Logo **nina**, **"quem cuida de quem cuida"**, **nina-ai.up.railway.app · @nina_hack_ai_bot** | a música para; silêncio no logo |
+| **39–44s** | Fundo claro. Logo **nina**, **"cuidando de quem cuida"**, **nina-ai.up.railway.app · @nina_hack_ai_bot** | a música para; silêncio no logo |
 
 **Regras que continuam valendo:** nenhum corpo, nenhuma cama. Só telas, mãos e luz. Os textos dos celulares são os que o bot manda de verdade.

@@ -13,7 +13,7 @@ import asyncio
 from nina import contas, conversa, ia, mensagens, rotina, seed, voz
 from nina.config import HORA_INICIAL_DEMO, TELEGRAM_BOT_TOKEN
 
-st.set_page_config(page_title="Nina · quem cuida de quem cuida", page_icon="assets/nina-icone.png", layout="centered")
+st.set_page_config(page_title="Nina · cuidando de quem cuida", page_icon="assets/nina-icone.png", layout="centered")
 ICONE = "data:image/png;base64," + base64.b64encode(Path("assets/nina-icone.png").read_bytes()).decode()
 
 st.markdown(f"""
@@ -107,7 +107,7 @@ st.markdown(
     + ("" if TELEGRAM_BOT_TOKEN else "") + "</div>", unsafe_allow_html=True)
 
 st.markdown(f"<div class='tg-topo'><img src='{ICONE}'><div><div class='n'>Nina</div>"
-            f"<div class='s'>bot · quem cuida de quem cuida · você é {html.escape(eu['nome'])}</div></div></div>",
+            f"<div class='s'>bot · cuidando de quem cuida · você é {html.escape(eu['nome'])}</div></div></div>",
             unsafe_allow_html=True)
 
 # ---------- conversa ----------

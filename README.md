@@ -1,4 +1,4 @@
-# nina: quem cuida de quem cuida
+# nina: cuidando de quem cuida
 
 [![testes](https://github.com/pedroafmelo/nina/actions/workflows/testes.yml/badge.svg)](https://github.com/pedroafmelo/nina/actions/workflows/testes.yml)
 

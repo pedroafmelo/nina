@@ -1,6 +1,6 @@
 # Escopo do projeto: Nina, Hack IA Brasil (Track: Saúde)
 
-**Nina: quem cuida de quem cuida.** Coordenação do cuidado domiciliar de idosos acamados: remédios, mudança de posição (prevenção de escara), dieta, hidratação e a agenda de quem cuida.
+**Nina: cuidando de quem cuida.** Coordenação do cuidado domiciliar de idosos acamados: remédios, mudança de posição (prevenção de escara), dieta, hidratação e a agenda de quem cuida.
 
 > **Número para abrir o pitch:** em um serviço de atendimento domiciliar, um estudo com 194 idosos acamados encontrou prevalência de 31,4% de úlcera por pressão. Em outro, com pacientes em cuidado domiciliar depois da alta, nem todos os pacientes em risco realizavam todas as medidas de prevenção corretamente.
 >

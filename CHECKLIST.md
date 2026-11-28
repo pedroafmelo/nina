@@ -136,7 +136,7 @@ make app     # terminal 2: o painel, sem recriar os dados
 - [x] **Cada família tem o próprio banco** (`dados/`, fora do Git). A demonstração continua intacta, e o painel web tem um seletor de família.
 - [x] Os textos usam o jeito de chamar da família ("Hora de virar o Seu Zé", "cuidar do Seu Zé", ele/ela).
 - [x] Família nova não recebe alerta de dose ou de água de antes do cadastro.
-- [x] **Visual:** o bot ficou com nome "Nina · quem cuida de quem cuida", **foto (logo do coração)**, descrição, descrição curta e menu de comandos (`make perfil`). O painel web ganhou o logo.
+- [x] **Visual:** o bot ficou com nome "Nina · cuidando de quem cuida", **foto (rosto da Nina, versão abraço)**, descrição, descrição curta e menu de comandos (`make perfil`). O painel web ganhou o logo.
 
 **Testado aqui, com a IA ao vivo:** pessoa, equipe, **foto de receita** (`demo/receita_exemplo.jpg`, com "12/12h" virando 08:00 e 20:00) e rotina por texto, a família criada, os convites, o painel e as boas-vindas no masculino. A demonstração e o painel web seguem sem erro.
 

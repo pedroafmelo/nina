@@ -1,4 +1,4 @@
-# Nina: quem cuida de quem cuida
+# Nina: cuidando de quem cuida
 **Documento do projeto · Hack IA Brasil 2026 · Track Saúde**
 Site: https://nina-ai.up.railway.app · Repositório: https://github.com/pedroafmelo/nina · Telegram: https://t.me/nina_hack_ai_bot
 
