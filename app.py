@@ -1,25 +1,46 @@
-"""Nina: quem cuida de quem cuida. Interface Streamlit (esqueleto funcional)."""
+"""Nina: quem cuida de quem cuida. Interface Streamlit (painel web)."""
 import json
 from datetime import datetime, timedelta
 
 import streamlit as st
 
 from nina import calendario, ia, rotina
-from nina.config import DIA_DEMO, HORA_INICIAL_DEMO
+from nina.config import HORA_INICIAL_DEMO
 from nina.db import conectar
 from nina.relatorio_pdf import gerar_pdf
 
 st.set_page_config(page_title="Nina", page_icon="💛", layout="wide")
 conn = conectar()
 
-# ---------- estado da sessão ----------
-if "agora" not in st.session_state:
-    st.session_state.agora = datetime.combine(DIA_DEMO, datetime.strptime(HORA_INICIAL_DEMO, "%H:%M").time())
 if "chat" not in st.session_state:
     st.session_state.chat = []   # [(quem, texto)]
-agora = st.session_state.agora
+agora = rotina.agora(conn)
 cuidadores = rotina.cuidadores(conn)
 pessoa = rotina.pessoa(conn)
+
+
+def processar_relato(eu, texto=None, audio=None):
+    ctx = json.dumps({"ultima_posicao": rotina.estado_posicao(conn, agora)["ultima"],
+                      "hora": agora.strftime("%H:%M")}, ensure_ascii=False)
+    with st.spinner("A Nina está ouvindo…"):
+        try:
+            if audio is not None:
+                relato = ia.relato_para_json(audio=audio, mime="audio/wav", contexto=ctx)
+                st.session_state.chat.append((eu["nome"], "🎙️ (áudio)"))
+            else:
+                relato = ia.relato_para_json(texto=texto, contexto=ctx)
+                st.session_state.chat.append((eu["nome"], texto))
+        except ia.ForaDoRoteiro as e:
+            st.info(str(e)); return
+        except Exception as e:
+            st.error(f"Erro na IA: {e}"); return
+    feitos = rotina.salvar_relato(conn, relato, eu["id"], agora,
+                                  origem="audio" if audio is not None else "texto", texto_original=texto or "")
+    linhas = [f"- {t}: **{v}** {('· ' + d) if d else ''}" for t, v, d in feitos]
+    st.session_state.chat.append(("Nina", f"Anotei ✅ Obrigada, {eu['nome']}.\n" + ("\n".join(linhas) or "_nada novo_")))
+    st.session_state.ultimo_relato = relato
+    st.rerun()
+
 
 # ---------- barra lateral ----------
 with st.sidebar:
@@ -29,20 +50,32 @@ with st.sidebar:
     idx = st.selectbox("Você é", range(len(cuidadores)), format_func=lambda i: nomes[i], index=1)
     eu = cuidadores[idx]
     st.divider()
+    real = rotina.modo_relogio(conn) == "real"
     st.subheader(f"🕑 {agora.strftime('%d/%m · %H:%M')}")
-    c1, c2 = st.columns(2)
-    if c1.button("+30 min"):
-        st.session_state.agora += timedelta(minutes=30); st.rerun()
-    if c2.button("+2 h"):
-        st.session_state.agora += timedelta(hours=2); st.rerun()
+    if st.toggle("Hora real", value=real) != real:
+        if real:
+            rotina.definir_relogio(conn, "demo", datetime.combine(agora.date(), datetime.strptime(HORA_INICIAL_DEMO, "%H:%M").time()))
+        else:
+            rotina.definir_relogio(conn, "real")
+        st.rerun()
+    if not real:
+        c1, c2 = st.columns(2)
+        if c1.button("+30 min"):
+            rotina.avancar_relogio(conn, 30); st.rerun()
+        if c2.button("+2 h"):
+            rotina.avancar_relogio(conn, 120); st.rerun()
     turno = rotina.no_turno(conn, agora)
     st.caption(f"No turno agora: **{turno['nome'] if turno else 'ninguém'}**")
     st.divider()
-    modo = st.radio("Remédios", ["nina", "app"], index=0 if pessoa["modo_remedio"] == "nina" else 1,
-                    format_func=lambda m: "Pela Nina (receita)" if m == "nina" else "App da família")
-    if modo != pessoa["modo_remedio"]:
+    modo_rem = st.radio("Remédios", ["nina", "app"], index=0 if pessoa["modo_remedio"] == "nina" else 1,
+                        format_func=lambda m: "Pela Nina (receita)" if m == "nina" else "App da família")
+    if modo_rem != pessoa["modo_remedio"]:
         conn.execute("UPDATE pessoa SET modo_remedio=?, app_remedio=? WHERE id=1",
-                     (modo, "MyTherapy" if modo == "app" else None)); conn.commit(); st.rerun()
+                     (modo_rem, "MyTherapy" if modo_rem == "app" else None)); conn.commit(); st.rerun()
+
+if ia.modo() == "demo":
+    st.warning("**Modo demo:** sem chave de IA, a Nina usa respostas **gravadas** do roteiro. "
+               "Para a IA ao vivo (áudio de verdade), coloque `GEMINI_API_KEY` no arquivo `.env` e reinicie.")
 
 st.markdown(f"## {pessoa['nome']}, {pessoa['idade']}  \n{pessoa['condicoes']}")
 
@@ -59,33 +92,21 @@ with aba_turno:
                 st.markdown(txt)
         audio = st.audio_input("Conte como foi (grave um áudio)")
         texto = st.chat_input("…ou escreva aqui")
+        st.caption("Relatos do roteiro (funcionam com ou sem chave):")
+        for r in ia.demo()["relatos"]:
+            if st.button(r["rotulo"], key=f"rot-{r['id']}"):
+                texto = r["texto"]
         # st.audio_input mantém o mesmo áudio entre reruns: só processa áudio novo
+        dados_audio = None
         if audio is not None:
             h = hash(audio.getvalue())
-            if st.session_state.get("ultimo_audio") == h:
-                audio = None
-            else:
+            if st.session_state.get("ultimo_audio") != h:
                 st.session_state.ultimo_audio = h
-        if audio is not None or texto:
-            ctx = json.dumps({"ultima_posicao": rotina.estado_posicao(conn, agora)["ultima"],
-                              "hora": agora.strftime("%H:%M")}, ensure_ascii=False)
-            with st.spinner("A Nina está ouvindo…"):
-                try:
-                    if audio is not None:
-                        relato = ia.relato_para_json(audio=audio.getvalue(), mime="audio/wav", contexto=ctx)
-                        st.session_state.chat.append((eu["nome"], "🎙️ (áudio)"))
-                    else:
-                        relato = ia.relato_para_json(texto=texto, contexto=ctx)
-                        st.session_state.chat.append((eu["nome"], texto))
-                    feitos = rotina.salvar_relato(conn, relato, eu["id"], agora,
-                                                  origem="audio" if audio is not None else "texto",
-                                                  texto_original=texto or "")
-                    linhas = [f"- {t}: **{v}** {('· ' + d) if d else ''}" for t, v, d in feitos]
-                    st.session_state.chat.append(("Nina", "Anotei ✅\n" + ("\n".join(linhas) or "_nada novo_")))
-                    st.session_state.ultimo_relato = relato
-                    st.rerun()
-                except Exception as e:
-                    st.error(f"Erro na IA: {e}")
+                dados_audio = audio.getvalue()
+        if dados_audio is not None or texto:
+            if dados_audio is not None and ia.modo() == "demo":
+                st.info("Modo demo: sem IA não dá para ouvir o áudio. Usei o relato gravado da Joana.")
+            processar_relato(eu, texto=texto, audio=dados_audio)
         if "ultimo_relato" in st.session_state:
             with st.expander("Por trás: o que a IA extraiu (JSON)"):
                 st.json(st.session_state.ultimo_relato)

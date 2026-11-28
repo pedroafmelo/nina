@@ -4,7 +4,7 @@ Extraia SOMENTE o que foi dito, sem inventar nada. Campos não mencionados ficam
 
 Regras:
 - posicao: a posição em que a pessoa FOI DEIXADA. "virei pro lado direito" = "direito"; "deixei de barriga pra cima" = "costas".
-- posicao_hora: só se o cuidador disse o horário ("ao meio-dia" = "12:00"). Senão, null.
+- posicao_hora: só se o cuidador disse o horário. "meio-dia" ou "meio dia" = "12:00" (NÃO é 12:30); "meio-dia e meia" = "12:30". Senão, null.
 - agua_ml: soma da água citada. "um copo" = 200; "uns 600" = 600; "meio copo" = 100.
 - refeicao: tudo | metade | pouco | recusou. refeicao_qual: café da manhã, almoço, lanche ou jantar.
 - remedios_dados: nomes dos remédios que o cuidador disse que DEU.

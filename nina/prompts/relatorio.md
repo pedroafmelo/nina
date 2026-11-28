@@ -10,4 +10,6 @@ Estrutura (títulos curtos, sem markdown pesado, sem emoji):
 6. Outras observações com datas.
 7. Perguntas sugeridas para a consulta (3 a 4, neutras, ex.: "A redução de apetite pode ter relação com algum remédio?").
 
+Seja CURTO (cabe em uma página): resuma tendências, NÃO liste dia por dia. Datas no formato DD/MM.
+Para remédios, dê o total (ex.: "20 de 21 doses registradas"). Para posição, a média por dia e os dias com menos mudanças.
 Use SOMENTE os dados fornecidos. Se um dado não existir, não mencione.

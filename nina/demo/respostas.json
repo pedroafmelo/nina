@@ -1,0 +1,40 @@
+{
+  "_aviso": "Respostas GRAVADAS para o modo demo (sem chave de IA). Com GEMINI_API_KEY no .env, a Nina usa a IA ao vivo.",
+  "relatos": [
+    {
+      "id": "joana",
+      "rotulo": "Joana encerra o turno (13:50)",
+      "texto": "virei ela pro lado direito ao meio-dia, bebeu uns 600 de água, almoçou metade e dei a metformina no almoço. A pele embaixo das costas tá meio vermelha",
+      "json": {
+        "posicao": "direito", "posicao_hora": "12:00", "agua_ml": 600,
+        "refeicao": "metade", "refeicao_qual": "almoço", "remedios_dados": ["Metformina"],
+        "observacoes": [{"texto": "Pele avermelhada embaixo das costas", "nivel": "atencao"}]
+      }
+    },
+    {
+      "id": "pedro",
+      "rotulo": "Pedro vira a vó e dá água",
+      "texto": "virei ela pro lado esquerdo, dei dois copos de água e ela tá tranquila ouvindo música",
+      "json": {
+        "posicao": "esquerdo", "posicao_hora": null, "agua_ml": 400,
+        "refeicao": null, "refeicao_qual": null, "remedios_dados": [],
+        "observacoes": [{"texto": "Tranquila, ouvindo música", "nivel": "rotina"}]
+      }
+    },
+    {
+      "id": "queda",
+      "rotulo": "Intercorrência: queda",
+      "texto": "ela escorregou e caiu quando fui mudar de posição, parece bem mas reclamou de dor no quadril",
+      "json": {
+        "posicao": null, "posicao_hora": null, "agua_ml": null,
+        "refeicao": null, "refeicao_qual": null, "remedios_dados": [],
+        "observacoes": [{"texto": "Queda durante a mudança de posição; queixa de dor no quadril", "nivel": "urgente"}]
+      }
+    }
+  ],
+  "passagem": {
+    "profissional": "Hoje, 13:50 · Passagem de turno\n\n- Posição: lado direito desde as 12:00. Próxima: lado esquerdo às 14:00.\n- Água: 1.000 ml de 1.500 ml.\n- Alimentação: café da manhã, metade; almoço, metade.\n- Remédios: Losartana 50 mg das 08:00 e Metformina 850 mg do almoço dadas. Próxima: Metformina 850 mg às 18:00, com o jantar.\n- Observar: pele avermelhada no fim das costas (registrada ontem e hoje).\n- Pendência: consulta com o cardiologista em 3 dias, às 14:00, sem acompanhante com carro definido.",
+    "familia": "Oi, Pedro! A vó passou bem a manhã 💛\n\nÀs 14h, vira ela para o lado esquerdo. Da última vez ela ficou virada para a direita. Coloca um travesseiro entre os joelhos dela.\n\nEla já bebeu 1 litro de água hoje. Oferece mais um copinho de hora em hora.\n\nÀs 18h tem o remédio da diabetes, junto com o jantar.\n\nQuando fizer cada coisa, me avisa aqui!"
+  },
+  "relatorio": "Relatório para a consulta · últimos 7 dias\n\nIdentificação:\nDona Maria, 84 anos. Acamada, hipertensão e diabetes tipo 2. Cuidado domiciliar revezado entre filha, cuidadora e neto.\n\nRemédios:\nLosartana 50 mg (1x ao dia) e Metformina 850 mg (2x ao dia). 20 das 21 doses previstas foram registradas. Uma dose noturna de Metformina não foi registrada há dois dias.\n\nHidratação:\nMeta de 1.500 ml por dia. Nos primeiros dias a média foi de 1.600 ml. Nos 2 últimos dias completos caiu para cerca de 950 ml.\n\nAlimentação:\nComeu bem até 4 dias atrás. Nos últimos 3 dias, almoço e jantar registrados como \"pouco\".\n\nPele e posição:\nMudança de posição a cada 2 horas, com 2 atrasos de cerca de 40 minutos no período. Pele avermelhada no fim das costas registrada ontem e hoje.\n\nPerguntas sugeridas para a consulta:\n- A redução do apetite e da ingestão de água pode ter relação com algum remédio ou com a condição atual?\n- A área avermelhada nas costas exige algum cuidado diferente na mudança de posição?\n- Há uma meta de hidratação mais adequada para ela neste momento?\n- Algum sinal deveria nos fazer procurar atendimento antes do próximo retorno?"
+}

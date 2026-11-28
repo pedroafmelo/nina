@@ -1,5 +1,5 @@
 import os
-from datetime import date
+from datetime import timedelta, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -10,12 +10,16 @@ load_dotenv(RAIZ / ".env")
 DB_PATH = RAIZ / "nina.db"
 CACHE_DIR = Path(__file__).resolve().parent / "cache"
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
+DEMO_DIR = Path(__file__).resolve().parent / "demo"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
-# Dia fictício da demo: terça-feira. A consulta é na sexta, dia 20.
-DIA_DEMO = date(2026, 11, 17)
+# Fuso de João Pessoa (America/Recife), sem horário de verão
+FUSO = timezone(timedelta(hours=-3))
+
+# O relógio da demo fica no banco (tabela relogio), compartilhado entre o painel e o bot.
+# Os dados fictícios são gerados a partir da data de hoje (veja seed.py).
 # 13:50: a Joana está encerrando o turno. O painel mostra o "antes" (posição, água e remédio do
 # meio-dia sem registro). O áudio dela resolve tudo, e a passagem vai para o Pedro.
 HORA_INICIAL_DEMO = "13:50"

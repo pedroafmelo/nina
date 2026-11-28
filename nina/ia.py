@@ -6,7 +6,10 @@ from typing import List, Literal, Optional
 
 from pydantic import BaseModel
 
-from .config import CACHE_DIR, GEMINI_API_KEY, GEMINI_MODEL, PROMPTS_DIR
+import re
+import unicodedata
+
+from .config import CACHE_DIR, DEMO_DIR, GEMINI_API_KEY, GEMINI_MODEL, PROMPTS_DIR
 
 
 class Observacao(BaseModel):
@@ -22,6 +25,34 @@ class Relato(BaseModel):
     refeicao_qual: Optional[str] = None         # "almoço", "lanche"...
     remedios_dados: List[str] = []
     observacoes: List[Observacao] = []
+
+
+# ---------- modo demo (sem chave): respostas gravadas, sempre sinalizadas na interface ----------
+def modo() -> str:
+    return "ao_vivo" if GEMINI_API_KEY else "demo"
+
+
+def demo():
+    return json.loads((DEMO_DIR / "respostas.json").read_text(encoding="utf-8"))
+
+
+class ForaDoRoteiro(Exception):
+    """Modo demo: o texto não é um dos relatos gravados."""
+
+
+def _norm(t: str) -> str:
+    t = unicodedata.normalize("NFKD", t.lower()).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9 ]", "", re.sub(r"\s+", " ", t)).strip()
+
+
+def _relato_demo(texto, audio):
+    relatos = demo()["relatos"]
+    if audio:   # sem IA não dá para ouvir: usa o relato do roteiro (a interface avisa)
+        return relatos[0]["json"]
+    for r in relatos:
+        if _norm(r["texto"]) == _norm(texto or ""):
+            return r["json"]
+    raise ForaDoRoteiro("No modo demo só os relatos do roteiro funcionam. Coloque GEMINI_API_KEY no .env para a IA ao vivo.")
 
 
 def _prompt(nome):
@@ -60,6 +91,8 @@ def _cliente():
 
 def relato_para_json(texto: str = None, audio: bytes = None, mime: str = "audio/wav", contexto: str = "") -> dict:
     """Áudio ou texto livre do cuidador -> Relato estruturado."""
+    if modo() == "demo":
+        return _relato_demo(texto, audio)
     from google.genai import types
     key = _cache_key("relato", GEMINI_MODEL, texto or "", audio or b"", contexto)
     if (c := _cache_get(key)) is not None:
@@ -96,12 +129,16 @@ def passagem(estado: dict, papel: str, nome_leitor: str) -> str:
     """papel: profissional | familia | principal"""
     arquivo = {"profissional": "passagem_profissional", "familia": "passagem_familia",
                "principal": "passagem_familia"}[papel]
+    if modo() == "demo":
+        return demo()["passagem"]["profissional" if papel == "profissional" else "familia"]
     app = (estado.get("remedios") or {}).get("app") or "de remédios da família"
     prompt = _prompt(arquivo).replace("{nome}", nome_leitor).replace("{app}", app)
     return _texto(prompt, estado, f"passagem-{papel}-{nome_leitor}")
 
 
 def relatorio_medico(hist: dict) -> str:
+    if modo() == "demo":
+        return demo()["relatorio"]
     return _texto(_prompt("relatorio"), hist, "relatorio")
 
 

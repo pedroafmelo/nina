@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 nina.db
 .DS_Store
+nina.db-wal
+nina.db-shm
+nina/cache/

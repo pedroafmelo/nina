@@ -42,6 +42,11 @@ CREATE TABLE IF NOT EXISTS registro (
     detalhe TEXT,      -- texto livre / nível da observação (rotina|atencao|urgente)
     origem TEXT DEFAULT 'texto'   -- audio|texto|seed
 );
+CREATE TABLE IF NOT EXISTS relogio (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    modo TEXT CHECK (modo IN ('demo', 'real')),
+    valor TEXT          -- YYYY-MM-DD HH:MM (só no modo demo)
+);
 CREATE TABLE IF NOT EXISTS compromisso (
     id INTEGER PRIMARY KEY,
     dia TEXT, hora TEXT, tipo TEXT, local TEXT,
@@ -55,6 +60,7 @@ CREATE TABLE IF NOT EXISTS compromisso (
 def conectar():
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")   # painel e bot usam o mesmo banco
     return conn
 
 

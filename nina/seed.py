@@ -4,9 +4,9 @@ Padrões plantados de propósito:
 - comendo pouco 3 dias seguidos
 - pele avermelhada no fim das costas observada ontem e hoje
 """
-from datetime import timedelta
+from datetime import date, timedelta
 
-from .config import DB_PATH, DIA_DEMO
+from .config import DB_PATH, HORA_INICIAL_DEMO
 from .db import conectar, criar_tabelas
 
 
@@ -15,8 +15,11 @@ def iso(d):
 
 
 def main():
-    if DB_PATH.exists():
-        DB_PATH.unlink()
+    DIA_DEMO = date.today()   # os dados são sempre relativos a hoje
+    for sufixo in ("", "-wal", "-shm"):   # o modo WAL cria arquivos auxiliares
+        f = DB_PATH.with_name(DB_PATH.name + sufixo)
+        if f.exists():
+            f.unlink()
     conn = conectar()
     criar_tabelas(conn)
     c = conn.cursor()
@@ -42,7 +45,7 @@ def main():
         turnos += [(2, d, "07:00", "14:00"), (3, d, "14:00", "19:00"), (1, d, "19:00", "23:59")]
     c.executemany("INSERT INTO turno (cuidador_id, dia, inicio, fim) VALUES (?,?,?,?)", turnos)
 
-    # Sexta (dia 20): a Joana fica até as 16h. A consulta é às 14h e ela não tem carro.
+    # Daqui a 3 dias: a Joana fica até as 16h. A consulta é às 14h e ela não tem carro.
     sexta = iso(DIA_DEMO + timedelta(days=3))
     c.execute("UPDATE turno SET fim='16:00' WHERE cuidador_id=2 AND dia=?", (sexta,))
     c.execute("UPDATE turno SET inicio='16:00' WHERE cuidador_id=3 AND dia=?", (sexta,))
@@ -87,6 +90,7 @@ def main():
     reg(hoje, "10:10", 2, "agua", 200)
 
     c.executemany("INSERT INTO registro (ts, cuidador_id, tipo, valor, detalhe, origem) VALUES (?,?,?,?,?,?)", regs)
+    c.execute("INSERT INTO relogio VALUES (1, 'demo', ?)", (f"{iso(DIA_DEMO)} {HORA_INICIAL_DEMO}",))
     conn.commit()
     print(f"Seed OK: {len(regs)} registros em {DB_PATH.name}")
 

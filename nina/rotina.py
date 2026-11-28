@@ -2,7 +2,7 @@
 Tudo que é crítico mora aqui. A IA só extrai dados do relato e escreve textos."""
 from datetime import datetime, timedelta
 
-from .config import (ESCALONAR_APOS_MIN, PALAVRAS_URGENTES, ROTACAO_POSICOES,
+from .config import (ESCALONAR_APOS_MIN, FUSO, PALAVRAS_URGENTES, ROTACAO_POSICOES,
                      TOLERANCIA_ATRASO_MIN)
 
 FMT = "%Y-%m-%d %H:%M"
@@ -10,6 +10,28 @@ FMT = "%Y-%m-%d %H:%M"
 
 def _dt(s):
     return datetime.strptime(s, FMT)
+
+
+# ---------- relógio compartilhado (painel + bot) ----------
+def agora(conn) -> datetime:
+    r = conn.execute("SELECT modo, valor FROM relogio WHERE id=1").fetchone()
+    if r and r["modo"] == "demo":
+        return _dt(r["valor"])
+    return datetime.now(FUSO).replace(tzinfo=None, second=0, microsecond=0)
+
+
+def definir_relogio(conn, modo: str, valor: datetime = None):
+    conn.execute("INSERT OR REPLACE INTO relogio VALUES (1, ?, ?)", (modo, valor.strftime(FMT) if valor else None))
+    conn.commit()
+
+
+def avancar_relogio(conn, minutos: int):
+    definir_relogio(conn, "demo", agora(conn) + timedelta(minutes=minutos))
+
+
+def modo_relogio(conn) -> str:
+    r = conn.execute("SELECT modo FROM relogio WHERE id=1").fetchone()
+    return r["modo"] if r else "real"
 
 
 def pessoa(conn):
