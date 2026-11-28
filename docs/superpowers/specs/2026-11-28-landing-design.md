@@ -1,7 +1,7 @@
 # Landing page da Nina: design
 
 ## Para que serve
-Porta de entrada da Nina hoje (Hack IA Brasil, 28/11/2026). Abre o vídeo de demo e o pitch, e vira o link enviado com a submissão. O botão principal leva ao bot no Telegram: https://t.me/nina_hack_ia_bot.
+Porta de entrada da Nina hoje (Hack IA Brasil, 28/11/2026). Abre o vídeo de demo e o pitch, e vira o link enviado com a submissão. O botão principal leva ao bot no Telegram: https://t.me/nina_hack_ai_bot.
 
 ## Metas
 - Visual parecido com o do Remane (`converge-challenge-61/web`): tipografia grande, muito espaço, cartões arredondados, balões de chat, painel preso na tela que conta uma história conforme a rolagem.

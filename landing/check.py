@@ -8,7 +8,7 @@ low = html.lower()
 for sec in ["topo", "historia", "problema", "como-funciona", "para-quem", "seguranca", "nossa-historia", "comecar"]:
     assert f'id="{sec}"' in html, f"seção #{sec} faltando"
 
-tg = re.findall(r'<a\b[^>]*href="https://t\.me/nina_hack_ia_bot"[^>]*>', html)
+tg = re.findall(r'<a\b[^>]*href="https://t\.me/nina_hack_ai_bot"[^>]*>', html)
 assert len(tg) >= 3, f"só {len(tg)} links para o Telegram"
 assert all('target="_blank"' in a for a in tg), "link do Telegram sem target=_blank"
 
@@ -32,7 +32,7 @@ assert ".story:not(.on) .msgs { height: auto; }" in html, "chat estático cortad
 assert "need > stage.clientHeight" in html, "história presa sem checar se cabe"
 
 # no computador sem o app, o t.me não leva até a conversa: link direto para o Telegram Web
-assert html.count('href="https://web.telegram.org/k/#@nina_hack_ia_bot"') >= 2, "falta o link do Telegram Web"
+assert html.count('href="https://web.telegram.org/k/#@nina_hack_ai_bot"') >= 2, "falta o link do Telegram Web"
 assert "Cuidando de quem cuida." in html, "hero desatualizado"
 
 print("ok")
