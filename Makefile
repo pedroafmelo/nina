@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: setup seed testar app bot perfil teste-ia
+.PHONY: setup seed testar app bot perfil teste-ia test docker docker-telegram
 
 setup:
 	python3 -m venv .venv
@@ -30,3 +30,15 @@ teste-ia:
 # nome, foto, descrição e comandos do bot (rodar uma vez)
 perfil:
 	$(PY) perfil_bot.py
+
+# testes automáticos (não usam internet nem chaves)
+test:
+	$(PY) -m pytest -q
+
+# Docker: teste no navegador em http://localhost:8501
+docker:
+	docker compose up --build
+
+# Docker: navegador + bot do Telegram
+docker-telegram:
+	docker compose --profile telegram up --build

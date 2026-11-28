@@ -5,11 +5,10 @@ import os
 import secrets
 import sqlite3
 
-from .config import DB_PATH, RAIZ
+from .config import DADOS_DIR, DB_PATH
 from .db import conectar, criar_tabelas
 
-DADOS = RAIZ / "dados"
-DADOS.mkdir(exist_ok=True)
+DADOS = DADOS_DIR
 CONTAS = DADOS / "contas.db"
 
 SCHEMA = """

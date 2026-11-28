@@ -1,4 +1,5 @@
 """Cria uma família nova (banco próprio) a partir do que a IA extraiu na conversa e o humano confirmou."""
+import secrets
 import time
 from datetime import date, timedelta
 
@@ -11,7 +12,7 @@ DIAS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"]
 def criar_familia(dados: dict, criador_idx: int, criador_chat: int, nome_telegram: str = None):
     """dados = {"pessoa": {...}, "equipe": {"cuidadores": [...]}, "remedios": {...}, "rotina": {...}}.
     criador_idx: posição do criador na lista de cuidadores (ou -1 se ele não estava na lista)."""
-    banco = f"familia_{int(time.time())}"
+    banco = f"familia_{int(time.time())}_{secrets.token_hex(3)}"   # único mesmo se duas famílias se cadastrarem juntas
     conn = conectar(contas.caminho(banco))
     criar_tabelas(conn)
     p, rot, rem = dados["pessoa"], dados.get("rotina") or {}, dados.get("remedios") or {}

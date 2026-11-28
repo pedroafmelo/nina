@@ -7,7 +7,10 @@ from dotenv import load_dotenv
 RAIZ = Path(__file__).resolve().parent.parent
 load_dotenv(RAIZ / ".env")
 
-DB_PATH = RAIZ / "nina.db"
+# Tudo que é dado fica em dados/ (fora do Git): o exemplo (nina.db), as famílias e o registro de contas.
+DADOS_DIR = Path(os.getenv("NINA_DADOS", RAIZ / "dados"))
+DADOS_DIR.mkdir(parents=True, exist_ok=True)
+DB_PATH = DADOS_DIR / "nina.db"
 CACHE_DIR = Path(__file__).resolve().parent / "cache"
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 DEMO_DIR = Path(__file__).resolve().parent / "demo"

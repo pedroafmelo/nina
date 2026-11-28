@@ -21,7 +21,7 @@ def main():
     if DB_PATH.exists():
         try:
             velho = conectar()
-            vinculos = [tuple(r) for r in velho.execute("SELECT chat_id, cuidador_id, nome_telegram FROM telegram")]
+            vinculos = [tuple(r) for r in velho.execute("SELECT chat_id, cuidador_id, nome_telegram FROM telegram")]  # legado
             velho.close()
         except Exception:
             pass

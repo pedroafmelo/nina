@@ -17,7 +17,7 @@ ICONE = "data:image/png;base64," + base64.b64encode(Path("assets/nina-icone.png"
 st.markdown(f"""
 <style>
   .stApp {{ background: #e7edf3; }}
-  .block-container {{ max-width: 760px; padding-top: 1.2rem; }}
+  .block-container {{ max-width: 760px; padding-top: 3.2rem; }}
   .tg-aviso {{ background:#fff7ec; border:1px solid #f3d3b5; border-radius:14px; padding:12px 16px; margin-bottom:12px;
               font-size:0.92rem; color:#5a4636; }}
   .tg-aviso b {{ color:#b8553f; }}

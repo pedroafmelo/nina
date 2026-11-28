@@ -1,5 +1,7 @@
 # nina: quem cuida de quem cuida
 
+[![testes](https://github.com/pedroafmelo/nina/actions/workflows/testes.yml/badge.svg)](https://github.com/pedroafmelo/nina/actions/workflows/testes.yml)
+
 **Hack IA Brasil 2026 · Track Saúde**
 
 A Nina coordena o cuidado domiciliar de idosos acamados quando **várias pessoas revezam o cuidado**. O cuidador fala um áudio no fim do turno, a IA entende e atualiza o painel do dia (posição, água, alimentação, remédios), e a **passagem de turno** chega para o próximo cuidador **do jeito certo para cada um**: objetiva para a cuidadora profissional, simples e carinhosa para o neto.
@@ -17,7 +19,15 @@ make bot          # e fale com o seu bot no Telegram: /start
 ```bash
 make testar       # abre http://localhost:8501: testa o Gemini sem Telegram (sem chave, usa respostas gravadas)
 ```
-Requer Python 3.10+.
+**Com Docker** (sem instalar Python):
+```bash
+docker compose up                       # teste no navegador: http://localhost:8501
+docker compose --profile telegram up    # navegador + bot do Telegram (chaves no .env)
+```
+
+**Testes:** `make test` roda 20 testes, sem internet nem chaves: regras, proteções, cadastro, agenda e leitura da IA. Eles também rodam no GitHub a cada push.
+
+Requer Python 3.10+ (ou Docker).
 
 ## Telegram: @nina_hack_ai_bot
 ```bash

@@ -1,0 +1,8 @@
+.venv
+.env
+dados
+__pycache__
+*.pyc
+nina/cache
+.git
+

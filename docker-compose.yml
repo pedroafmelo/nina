@@ -1,0 +1,20 @@
+# docker compose up                      -> teste no navegador: http://localhost:8501
+# docker compose --profile telegram up   -> navegador + bot do Telegram (precisa de TELEGRAM_BOT_TOKEN no .env)
+services:
+  web:
+    build: .
+    ports: ["8501:8501"]
+    env_file: [{ path: .env, required: false }]
+    volumes: [dados:/app/dados]
+
+  bot:
+    build: .
+    command: ["python", "bot.py"]
+    env_file: [{ path: .env, required: false }]
+    volumes: [dados:/app/dados]
+    depends_on: [web]
+    restart: unless-stopped
+    profiles: [telegram]
+
+volumes:
+  dados:

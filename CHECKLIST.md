@@ -13,6 +13,7 @@ Prazo: **submeter até 15:30** (o limite oficial é 16:00).
 | 5 | **Bot do Telegram**: o jurado testa no celular, e o aviso chega sozinho | ✅ confirmado | (este commit) |
 | 5b | **Cadastro do zero por conversa** + Nina com foto, nome e menu | ✅ no GitHub (aguarda o seu teste no celular) | (este commit) |
 | 5c | **Nina conversa de verdade** (com proteções) + "Como está" humano + perguntar a quem está cuidando + navegador com cara de Telegram | ✅ confirmado | (este commit) |
+| 3+4 | **Testes (20) + checagem no GitHub + Docker** | ✅ (este commit) | — |
 | 6 | Acabamento: README final, vídeo de plano B, documento da submissão | ⬜ | — |
 
 ---
