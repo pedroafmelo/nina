@@ -102,3 +102,30 @@ def test_textos_dos_avisos_da_claudia(conn, gente):
     assert not any(t.startswith("🚨") for t in textos)            # 🚨 só para emergência de verdade
     agua = [e["texto"] for e in conversa.verificar(conn, "t5") if "Água" in e["texto"]]
     assert agua and "734" not in agua[0] and "1500" in agua[0].replace(".", "")
+
+
+# ---------- 8. feedback do teste no celular ----------
+def _ia_responde(monkeypatch, resposta):
+    from nina import ia
+    monkeypatch.setattr(ia, "conversar", lambda *a, **k: resposta)
+
+
+def test_ia_alarmando_caiu_no_sono_nao_vira_emergencia(conn, gente, monkeypatch):
+    _ia_responde(monkeypatch, {"tipo": "emergencia", "resumo_fala": "Ela caiu no sono rapidinho depois do almoço",
+                               "resposta": "Ligue 192!", "registro": {"observacoes": [{"texto": "caiu no sono", "nivel": "urgente"}]}})
+    envios = conversa.entrada(conn, gente["Joana"], audio=b"x")
+    assert not any("192" in e["texto"] for e in envios)
+    assert not [e for e in envios if e["para"] == gente["Cláudia"]["id"]]
+    assert any(e["texto"].startswith("Anotei") for e in envios)
+
+
+def test_registro_com_pergunta_do_que_faltou(conn, gente, monkeypatch):
+    _ia_responde(monkeypatch, {"tipo": "registro", "resumo_fala": "Virei ela e dei água",
+                               "resposta": "Virou para qual lado?", "registro": {"agua_ml": 200}})
+    textos = [e["texto"] for e in conversa.entrada(conn, gente["Joana"], texto="virei ela e dei um copo d'água")]
+    assert any(t.startswith("Anotei") for t in textos) and "Virou para qual lado?" in textos
+
+
+def test_familia_nova_nao_recebe_aviso_de_agua_logo_no_comeco(conn):
+    cedo = rotina.agora(conn).replace(hour=6, minute=20)   # meta proporcional ainda minúscula
+    assert not rotina.estado_agua(conn, cedo)["abaixo"]

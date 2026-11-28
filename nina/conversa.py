@@ -72,6 +72,10 @@ def _entrada(conn, eu, texto=None, audio=None, mime="audio/ogg"):
     fala = (r.get("resumo_fala") or texto or "").strip()
     reg = r.get("registro") or {}
     urgente = r["tipo"] == "emergencia" or rotina.nivel_por_palavra(texto or "") or rotina.nivel_por_palavra(fala)
+    if urgente and rotina.benigno(texto or fala):   # "caiu no sono": a IA às vezes alarma; a regra fixa desfaz
+        urgente = False
+        r["tipo"], r["resposta"] = "registro", ""   # descarta o texto de emergência que a IA escreveu
+        reg["observacoes"] = [{**o, "nivel": "rotina"} for o in reg.get("observacoes") or []] or [{"texto": fala, "nivel": "rotina"}]
     if urgente and not any(o.get("nivel") == "urgente" for o in reg.get("observacoes") or []):
         reg["observacoes"] = (reg.get("observacoes") or []) + [{"texto": fala or "Relato de urgência", "nivel": "urgente"}]
     tem_registro = any([reg.get("posicao"), reg.get("agua_ml"), reg.get("refeicao"), reg.get("remedios_dados"),
@@ -84,6 +88,8 @@ def _entrada(conn, eu, texto=None, audio=None, mime="audio/ogg"):
         if urgente:
             out.append(envio(eu["id"], mensagens.EMERGENCIA, eu=True))
         out.append(envio(eu["id"], mensagens.relato_registrado(eu, feitos, conn, agora), eu=True))
+        if r["tipo"] == "registro" and (r.get("resposta") or "").strip():   # pergunta sobre o que faltou
+            out.append(envio(eu["id"], proteger(r["resposta"]), eu=True))
         out += _avisos_dose(conn, eu, feitos, agora)
         princ = rotina.principal(conn)
         for tipo, valor, nivel in feitos:
@@ -91,7 +97,7 @@ def _entrada(conn, eu, texto=None, audio=None, mime="audio/ogg"):
                 out.append(envio(princ["id"], mensagens.urgente_para_principal(eu["nome"], valor)))
         return out + _responder_perguntas(conn, eu, fala, p)
     if r["tipo"] == "registro":
-        return [envio(eu["id"], mensagens.relato_registrado(eu, [], conn, agora), eu=True)]
+        return [envio(eu["id"], proteger(r.get("resposta") or "") or mensagens.relato_registrado(eu, [], conn, agora), eu=True)]
     if r["tipo"] == "fora_do_tema" or not r.get("resposta"):
         return [envio(eu["id"], mensagens.fora_do_tema(p), eu=True)]
     out = [envio(eu["id"], proteger(r["resposta"]), eu=True)]

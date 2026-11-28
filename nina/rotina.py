@@ -118,7 +118,7 @@ def estado_agua(conn, agora):
     if criado and criado.date() == agora.date():   # cadastrou hoje: a meta conta a partir do cadastro
         frac_criado = min(1.0, max(0.0, (criado.hour + criado.minute / 60 - 6) / 16))
         esperado = int(meta * max(0.0, frac - frac_criado))
-    return {"total": total, "meta": meta, "esperado_agora": esperado, "abaixo": total < esperado * 0.75}
+    return {"total": total, "meta": meta, "esperado_agora": esperado, "abaixo": esperado >= 300 and total < esperado * 0.75}   # logo cedo (ou logo após o cadastro) não cobra
 
 
 def estado_remedios(conn, agora):
@@ -243,6 +243,12 @@ def nivel_por_palavra(texto):
 _LIGACAO = {"o", "a", "os", "as", "um", "uma", "da", "do", "de", "das", "dos", "remédio", "remedio", "comprimido"}
 
 
+def benigno(texto):
+    """Expressão comum ("caiu no sono", "exame de sangue") sem nenhum sinal grave: não é emergência, mesmo se a IA achar."""
+    t = (texto or "").lower()
+    return bool(_COMUM.search(t)) and nivel_por_palavra(t) is None
+
+
 def _base(nome):
     """Nome-chave do remédio: "Metformina 850mg" -> "metformina"; "o da pressão" -> "pressão"."""
     palavras = [w for w in (nome or "").lower().split() if w not in _LIGACAO]
@@ -292,7 +298,7 @@ def salvar_relato(conn, relato: dict, cuidador_id: int, agora: datetime, origem=
         antes = dose_anterior(conn, nome, agora)
         ins("remedio", nome, f"repetida|{antes['ts'][-5:]}|{antes['quem']}" if antes else "")
     for o in relato.get("observacoes") or []:
-        nivel = nivel_por_palavra(o["texto"]) or o.get("nivel", "rotina")   # palavra-chave OU IA
+        nivel = nivel_por_palavra(o["texto"]) or ("rotina" if benigno(o["texto"]) else o.get("nivel", "rotina"))
         ins("observacao", o["texto"], nivel)
     if texto_original and nivel_por_palavra(texto_original) and not any(f[2] == "urgente" for f in feitos):
         ins("observacao", texto_original, "urgente")
